@@ -209,16 +209,13 @@ llamacpp_run() {
     # Run curl in the background so we can monitor logs simultaneously
     #echo "" > $SERVER_LOG
     echo "" > "$response_log"
-    curl -s http://localhost:$SERVER_PORT/v1/chat/completions -d "$json_payload" < /dev/null > "$response_log"  &
+    curl -s http://localhost:$SERVER_PORT/v1/chat/completions -d "$json_payload" > "$response_log"  &
     local curl_pid=$!
 
     # monitor the log for lines like this, to capture the t/s at the end:
     # 5.27.807.417 I slot print_timing: id  0 | task 0 | n_decoded =    735, tg =   3.79 t/s, tg_3s =   3.33 t/s
     (
-        # tail -n 0 ensures we only look at new log entries generated during this run.
-        # --pid ties tail to curl: when curl exits, tail stops, the read loop gets
-        # EOF and this whole monitor ends. No process can outlive the run and
-        # keep the Git Bash terminal open.
+        # -n 0: only new lines; --pid: exit when curl dies, so no orphan tail keeps the terminal open
         tail -n 0 -f --pid="$curl_pid" "$SERVER_LOG" 2>/dev/null | while read -r line; do
             if [[ "$line" == *"print_timing"* ]]; then
                 if [[ "$line" =~ tg_3s[[:space:]]*=[[:space:]]*([0-9.]+) ]]; then
@@ -236,17 +233,14 @@ llamacpp_run() {
                 fi
             fi
         done
-    ) < /dev/null &
+    ) &
     local monitor_pid=$!
 
-    # Wait for curl and catch its exit status (143 = killed by the monitor).
-    # "|| curl_status=$?" keeps set -e from aborting here on a killed curl.
+    # 143 = killed by the monitor; || keeps set -e from aborting here
     local curl_status=0
     wait "$curl_pid" 2>/dev/null || curl_status=$?
 
-    # The monitor ends on its own once curl is gone (tail --pid above).
-    # Waiting for it, instead of killing it, leaves no orphan tail/read-loop
-    # processes holding the Git Bash terminal open after the script exits.
+    # the monitor exits by itself once curl is gone (tail --pid)
     wait "$monitor_pid" 2>/dev/null || true
 
 
