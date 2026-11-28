@@ -110,16 +110,20 @@ _test_model
 
 
 model=Qwen3.6-27B-Fable-Fus-711-UnHeretic-NM-DAU-NEO-MAX-NEO-LOW-MTP-IQ4_XS_davidau.gguf
-ctx_k=64
+ctx_k=32
 gpu_layers=99
 cpu_moe=0
-spec=mtp
+quant=q8_0/q4_0
+spec=draft-mtp,ngram-simple
 draft_model=none
-predict_token=4/6
+predict_token=1/6
+ngram_values=16/16
 jinja=0
 batch=1024
 ubatch=512
 _test_model
+
+
 
 | Speed   | Ctx   | MoE | GPU   | VRAM | VRAM/RAM  | Cache | Tokens | Time | Prediction                       | Batch/Ub. | Note       |
 | ------- | ----- | --- | ----- | ---- | --------- | ----- | ------ | ---- | -------------------------------- | --------- |----------- |

@@ -4,8 +4,8 @@
 | File                                                       | GB   | Result                                               |
 |----------------------------------------------------------- | ---- | ---------------------------------------------------- |
 | Q4                                                         | ---- | ---------------------------------------------------- |
-| Swift-Qwen3.8-27b-i1-IQ4_XS-Smaller_ahmeddelkilami01.gguf  | 12.6 | ✔️   ❌Loop when ubatch is 512                      |
-| Swift-1.5-Qwen3.8-27B-IQ4_XS_ukisai.gguf                   | 14.4 | ❌ Max 44K at Q4. Q8 ma 32k                          |
+| Swift-Qwen3.8-27b-i1-IQ4_XS-Smaller_ahmeddelkilami01.gguf  | 12.6 | ✔️   ❌ Loop when ubatch is 512                     |
+| Swift-1.5-Qwen3.8-27B-IQ4_XS_ukisai.gguf                   | 14.4 | ❌ Max 44K at Q4. Q8 max 32k                         |
 | Swift-1.5-Qwen3.8-27B-MiniPlus-V3_isvalorum.gguf           | 13.1 | ❌ Too slow. Missed update TODO                      | 
 | Swift-1.5-Qwen3.8-27b.i1-IQ4_XS_mrradermacher.gguf         | 14.2 | ❌ Too big. Too slow.                                |
 | Q3                                                         | ---- | ---------------------------------------------------- |
