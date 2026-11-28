@@ -23,7 +23,7 @@ SERVER_LOG="$work/server.log"
 fail=0
 
 # stubs: no real server, no GPU
-# shellcheck disable=SC2317  # called indirectly by llamacpp_run
+# shellcheck disable=SC2317,SC2329  # called indirectly by llamacpp_run
 get_readable_VRAM_usage() { printf '1.0/16.0'; }
 
 # run llamacpp_run in the background and wait up to 20 s for it to finish
@@ -54,7 +54,7 @@ check_no_tail() {
 }
 
 # Case 1: slow speed aborts the run and reports the error
-# shellcheck disable=SC2317  # called indirectly by llamacpp_run
+# shellcheck disable=SC2317,SC2329  # called indirectly by llamacpp_run
 curl() { exec sleep 30; }
 if run_and_wait slow; then
     echo "FAIL abort: expected non-zero exit"
@@ -69,7 +69,7 @@ check_no_tail abort
 
 # Case 2: normal completion parses the canned stream
 : > "$SERVER_LOG"
-# shellcheck disable=SC2317  # called indirectly by llamacpp_run
+# shellcheck disable=SC2317,SC2329  # called indirectly by llamacpp_run
 curl() {
     printf 'data: {"choices":[{"delta":{"content":"hi"}}],"created":100}\n'
     printf 'data: {"choices":[],"created":110,"usage":{"completion_tokens":10},"timings":{"predicted_ms":1000,"predicted_per_second":10}}\n'
