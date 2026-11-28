@@ -62,9 +62,6 @@
 - Bug 26 | manage error for unknown architecture
   llama-server error in log: 0.03.226.185 E llama_model_load: error loading model: unknown model architecture: 'gigachat4'
 
-- Bug 27 [IMPORTANT] | When there is an error teh Bash, Gitbash in Windows, shell hang up. 
-  ❌ ERROR: Aborted_Low_Speed_Detected_3.52_ts 
-  Does not accept any  input, no CTRL+C, no CTRL+D, ESC... nothing.
 
 ### CI
 

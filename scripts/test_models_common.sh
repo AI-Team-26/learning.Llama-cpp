@@ -209,14 +209,17 @@ llamacpp_run() {
     # Run curl in the background so we can monitor logs simultaneously
     #echo "" > $SERVER_LOG
     echo "" > "$response_log"
-    curl -s http://localhost:$SERVER_PORT/v1/chat/completions -d "$json_payload" > "$response_log"  &
+    curl -s http://localhost:$SERVER_PORT/v1/chat/completions -d "$json_payload" < /dev/null > "$response_log"  &
     local curl_pid=$!
 
     # monitor the log for lines like this, to capture the t/s at the end:
     # 5.27.807.417 I slot print_timing: id  0 | task 0 | n_decoded =    735, tg =   3.79 t/s, tg_3s =   3.33 t/s
     (
-        # tail -n 0 ensures we only look at new log entries generated during this run
-        tail -n 0 -f "$SERVER_LOG" 2>/dev/null | while read -r line; do
+        # tail -n 0 ensures we only look at new log entries generated during this run.
+        # --pid ties tail to curl: when curl exits, tail stops, the read loop gets
+        # EOF and this whole monitor ends. No process can outlive the run and
+        # keep the Git Bash terminal open.
+        tail -n 0 -f --pid="$curl_pid" "$SERVER_LOG" 2>/dev/null | while read -r line; do
             if [[ "$line" == *"print_timing"* ]]; then
                 if [[ "$line" =~ tg_3s[[:space:]]*=[[:space:]]*([0-9.]+) ]]; then
                     local speed="${BASH_REMATCH[1]}"
@@ -233,18 +236,18 @@ llamacpp_run() {
                 fi
             fi
         done
-    ) &
+    ) < /dev/null &
     local monitor_pid=$!
 
-    # Wait for curl and catch its exit status
-    wait "$curl_pid" 2>/dev/null
-    local curl_status=$?
+    # Wait for curl and catch its exit status (143 = killed by the monitor).
+    # "|| curl_status=$?" keeps set -e from aborting here on a killed curl.
+    local curl_status=0
+    wait "$curl_pid" 2>/dev/null || curl_status=$?
 
-    # Immediately kill the background monitor loop
-    # Give the monitor a brief moment to register exit status if it tripped
-    sleep 0.2
-    kill "$monitor_pid" 2>/dev/null
-    wait "$monitor_pid" 2>/dev/null
+    # The monitor ends on its own once curl is gone (tail --pid above).
+    # Waiting for it, instead of killing it, leaves no orphan tail/read-loop
+    # processes holding the Git Bash terminal open after the script exits.
+    wait "$monitor_pid" 2>/dev/null || true
 
 
     # If curl_status is 143, it means it was terminated by our monitor code
