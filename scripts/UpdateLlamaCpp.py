@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """
 Download the latest llama.cpp Windows x64 CUDA 12 build and the matching CUDA
-runtime (cudart) DLLs, then extract each archive into its own folder.
+runtime (cudart) DLLs, then prepare the build folder.
+
+The cudart DLLs are placed next to llama-server.exe, then the cudart folder and
+the downloaded archives are deleted, leaving only the ready llama.cpp folder.
 
 Archives downloaded (example for tag b11060):
   llama-b11060-bin-win-cuda-12.4-x64.zip
@@ -16,6 +19,7 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import sys
 import urllib.error
 import urllib.request
@@ -172,6 +176,28 @@ def extract_zip(zip_path):
     return target
 
 
+def copy_cuda_dlls(cudart_dir, llama_dir):
+    """Copy the CUDA runtime DLLs next to llama-server.exe."""
+    dlls = sorted(cudart_dir.glob("*.dll"))
+    if not dlls:
+        sys.exit(f"No CUDA runtime DLLs found in {cudart_dir}; cannot prepare the build.")
+    print(f"Copying CUDA runtime DLLs -> {llama_dir.name}/")
+    for dll in dlls:
+        shutil.copy2(dll, llama_dir / dll.name)
+        print(f"  {dll.name}")
+    return len(dlls)
+
+
+def remove_artifacts(zip_paths, cudart_dir):
+    """Delete the now-merged cudart folder and the downloaded archives."""
+    if cudart_dir is not None:
+        shutil.rmtree(cudart_dir)
+        print(f"Removed {cudart_dir.name}/")
+    for zip_path in zip_paths:
+        zip_path.unlink(missing_ok=True)
+        print(f"Removed {zip_path.name}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dest", default=DEFAULT_DEST, help=f"download folder (default: {DEFAULT_DEST})")
@@ -188,11 +214,27 @@ def main():
     dest = Path(args.dest)
     dest.mkdir(parents=True, exist_ok=True)
     print(f"**Downloading to:** {dest.resolve()}")
+    main_dir = None
+    cudart_dir = None
+    zip_paths = []
     for a in assets:
-        extract_zip(download(a, dest))
-    print(f"✔️ Downloaded and extracted")
+        zip_path = download(a, dest)
+        zip_paths.append(zip_path)
+        folder = extract_zip(zip_path)
+        if a["name"].startswith("cudart-"):
+            cudart_dir = folder
+        else:
+            main_dir = folder
 
-    # TODO: move cuda dll into the llama.cpp folder and delete the dll folder and the zip files
+    if main_dir is None:
+        sys.exit("No llama.cpp Windows build was downloaded.")
+    if cudart_dir is not None:
+        copy_cuda_dlls(cudart_dir, main_dir)
+    else:
+        print("Warning: no cudart archive found; CUDA runtime DLLs were not copied.")
+    remove_artifacts(zip_paths, cudart_dir)
+
+    print(f"✔️ Prepared {main_dir.name}/")
 
     # TODO: copy to destination folder
 
