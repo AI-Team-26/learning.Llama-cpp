@@ -36,7 +36,7 @@
         {
             "label": "🛠️ Update Llama.cpp",
             "type": "shell",
-            "command": "python UpdateLlamaCpp.py",
+            "command": "python UpdateLlamaCpp.py \"$LLAMACPP_INSTALL_PATH\"",
             "group": "build",
             "options": {
                 "cwd": "${workspaceFolder}/scripts"
