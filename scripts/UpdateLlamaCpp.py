@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
-Step 1: download the latest llama.cpp Windows x64 CUDA 12 build and the matching
-CUDA runtime (cudart) DLLs from https://github.com/ggml-org/llama.cpp/releases
+Download the latest llama.cpp Windows x64 CUDA 12 build and the matching CUDA
+runtime (cudart) DLLs, then extract each archive into its own folder.
 
-Files downloaded (example for tag b11060):
+Archives downloaded (example for tag b11060):
   llama-b11060-bin-win-cuda-12.4-x64.zip
   cudart-llama-bin-win-cuda-12.4-x64.zip
 
 Usage:
-    python download_llama_cpp.py                     # -> D:/Downloads
-    python download_llama_cpp.py --dest E:/Somewhere
-    python download_llama_cpp.py --dry-run           # only show what would be downloaded
+    python UpdateLlamaCpp.py                     # -> D:/Downloads
+    python UpdateLlamaCpp.py --dest E:/Somewhere
+    python UpdateLlamaCpp.py --dry-run           # only show what would be downloaded
 """
 import argparse
 import hashlib
@@ -19,6 +19,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+import zipfile
 from pathlib import Path
 
 REPO = "ggml-org/llama.cpp"
@@ -161,6 +162,16 @@ def download(asset, dest_dir):
     return target
 
 
+def extract_zip(zip_path):
+    """Extract a downloaded archive into a sibling folder named after it."""
+    target = zip_path.with_suffix("")
+    target.mkdir(parents=True, exist_ok=True)
+    print(f"Extracting {zip_path.name} -> {target.name}/")
+    with zipfile.ZipFile(zip_path) as zf:
+        zf.extractall(target)
+    return target
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dest", default=DEFAULT_DEST, help=f"download folder (default: {DEFAULT_DEST})")
@@ -178,10 +189,8 @@ def main():
     dest.mkdir(parents=True, exist_ok=True)
     print(f"**Downloading to:** {dest.resolve()}")
     for a in assets:
-        download(a, dest)
-    print(f"✔️ Downloaded")
-
-    # TODO: extract the zips into their folders
+        extract_zip(download(a, dest))
+    print(f"✔️ Downloaded and extracted")
 
     # TODO: move cuda dll into the llama.cpp folder and delete the dll folder and the zip files
 
