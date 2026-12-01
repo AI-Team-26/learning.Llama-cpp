@@ -6,7 +6,6 @@
 - Feature 8 | Unify the llama-server call of test and prod calls
 
 - Epic 25 | UpdateLlamaCpp.py
-  - Feature 25.1 | UpdateLlamaCpp.py implement the extraction
   - Feature 25.2 | UpdateLlamaCpp.py implement the copy of DLL into llama.cpp folder
   - Feature 25.3 | UpdateLlamaCpp.py implement the copy to destination folder
   - Feature 25.4 | UpdateLlamaCpp.py implement the replace of ENV
@@ -82,6 +81,7 @@
 
 ## Done
 
+- [feat/25_1_update_llamacpp_extraction] Feature 25.1 — extract the downloaded llama.cpp and cudart zips into their own folders
 - [fix/34_bug14_upd_llamacpp_scrape_fallback] Bug 14 — UpdateLlamaCpp.py: drop GITHUB_TOKEN, CUDA_VERSION="12" const, no-API fallback scrapes real asset names
 - [feat/06_sharpyaml] Feature 6 — Llama Server UI: replace YamlDotNet with SharpYaml (SnakeCaseLower naming)
 
