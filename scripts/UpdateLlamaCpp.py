@@ -6,6 +6,8 @@ destination folder, keeping the versioned folder name.
 
 The cudart DLLs are placed next to llama-server.exe, then the cudart folder and
 the downloaded archives are deleted, leaving only the ready llama.cpp folder.
+On Windows the LLAMACPP user environment variable is updated to point at the
+copied versioned folder, so the shell scripts find the new build.
 
 Archives downloaded (example for tag b11060):
   llama-b11060-bin-win-cuda-12.4-x64.zip
@@ -19,8 +21,10 @@ Usage:
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -35,6 +39,7 @@ DEFAULT_DEST = "D:/Downloads"
 # CUDA major version only. The release filenames always carry the minor (e.g. "-bin-win-cuda-12.4-x64.zip"), so it can be matched but never built.
 CUDA_VERSION = "12"
 FEED_TAG_RETRIES = 5  # recent builds the no-API fallback inspects; the newest may still be uploading
+LLAMACPP_ENV = "LLAMACPP"  # Windows user environment variable pointing at the active build folder
 
 
 def http_open(url, accept="*/*", method="GET"):
@@ -208,6 +213,24 @@ def copy_build(src, dst):
     return target
 
 
+def set_windows_env_var(name, value):
+    """Persist the value to the Windows user environment and expose it now."""
+    if os.name != "nt":
+        print(f"⚠️ {name} was not set: this is not a Windows session.")
+        return
+    if len(value) > 1024:
+        sys.exit(f"{name} value is longer than 1024 characters; setx cannot store it.")
+    try:
+        subprocess.run(["setx", name, value], check=True, capture_output=True, text=True)
+    except FileNotFoundError:
+        sys.exit("setx.exe was not found; cannot set the environment variable.")
+    except subprocess.CalledProcessError as e:
+        detail = (e.stderr or e.stdout or "").strip()
+        sys.exit(f"Failed to set {name}={value}: {detail}")
+    os.environ[name] = value
+    print(f"✔️ {name}={value}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument(
@@ -256,8 +279,7 @@ def main():
     install_dir = Path(args.install_dir)
     installed_dir = copy_build(main_dir, install_dir)
     print(f"✔️ Installed to {installed_dir.resolve()}/")
-
-    # TODO: replace environment variable
+    set_windows_env_var(LLAMACPP_ENV, str(installed_dir.resolve()))
 
 if __name__ == "__main__":
     main()
