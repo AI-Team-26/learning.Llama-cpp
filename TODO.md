@@ -2,7 +2,7 @@
 
 ## Backlog
 
-- Feature 6 [feat/06_sharpyaml] | Llama Server UI: Replace YamlDotNet with SharpYaml (PropertyNamingPolicy=SnakeCaseLower); drop [YamlMember] aliases except [JsonPropertyName("ubatch")] on UBatch — TODO notes already in ModelsConfigLoader.cs/ModelConfig.cs
+
 - Feature 8 | Unify the llama-server call of test and prod calls
 
 - Epic 25 | UpdateLlamaCpp.py
@@ -79,7 +79,10 @@
 
 - Feature 24 | Test structured output (GBNF grammar / json_schema)
   Tool support is detected but constrained decoding is untested; needed for reliable tool calls and JSON answers.
-  
+
+### LlamaServer UI
+
+- Feature 6 [feat/06_sharpyaml] | Llama Server UI: Replace YamlDotNet with SharpYaml (PropertyNamingPolicy=SnakeCaseLower); drop [YamlMember] aliases except [JsonPropertyName("ubatch")] on UBatch — TODO notes already in ModelsConfigLoader.cs/ModelConfig.cs
 
 ## Done
 
