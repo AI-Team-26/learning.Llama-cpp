@@ -5,9 +5,6 @@
 
 - Feature 8 | Unify the llama-server call of test and prod calls
 
-- Epic 25 | UpdateLlamaCpp.py
-  - Feature 25.4 | UpdateLlamaCpp.py set/replace the Windows environment variable LLAMACPP with the new version folder (e.g. D:/aaa/llama_b123)
-
 ### Scripts robustness
 
 - Bug 15 | printf format-string bugs in the scripts
@@ -82,6 +79,7 @@
 - [feat/25_1_update_llamacpp_extraction] Feature 25.1 — extract the downloaded llama.cpp and cudart zips into their own folders
 - [feat/25_2_update_llamacpp_copy_dll] Feature 25.2 — copy cudart DLLs into the llama.cpp folder, then remove the cudart folder and archives
 - [feat/25_3_update_llamacpp_copy_destination] Feature 25.3 — copy the prepared versioned llama.cpp build folder into the destination folder passed as an argument
+- [feat/25_4_update_llamacpp_env_var] Feature 25.4 — set/replace the LLAMACPP env var with the new installed build folder
 - [fix/34_bug14_upd_llamacpp_scrape_fallback] Bug 14 — UpdateLlamaCpp.py: drop GITHUB_TOKEN, CUDA_VERSION="12" const, no-API fallback scrapes real asset names
 - [feat/06_sharpyaml] Feature 6 — Llama Server UI: replace YamlDotNet with SharpYaml (SnakeCaseLower naming)
 
