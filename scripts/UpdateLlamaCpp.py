@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Download the latest llama.cpp Windows x64 CUDA 12 build and the matching CUDA
-runtime (cudart) DLLs, then prepare the build folder.
+runtime (cudart) DLLs, then prepare the build folder and copy it into a
+destination folder, keeping the versioned folder name.
 
 The cudart DLLs are placed next to llama-server.exe, then the cudart folder and
 the downloaded archives are deleted, leaving only the ready llama.cpp folder.
@@ -11,9 +12,9 @@ Archives downloaded (example for tag b11060):
   cudart-llama-bin-win-cuda-12.4-x64.zip
 
 Usage:
-    python UpdateLlamaCpp.py                     # -> D:/Downloads
+    python UpdateLlamaCpp.py <destination>        # copies llama-b.../ into <destination>
     python UpdateLlamaCpp.py --dest E:/Somewhere
-    python UpdateLlamaCpp.py --dry-run           # only show what would be downloaded
+    python UpdateLlamaCpp.py --dry-run            # only show what would be downloaded
 """
 import argparse
 import hashlib
@@ -198,8 +199,22 @@ def remove_artifacts(zip_paths, cudart_dir):
         print(f"Removed {zip_path.name}")
 
 
+def copy_build(src, dst):
+    """Copy the prepared build folder into the destination folder, keeping its versioned name."""
+    dst.mkdir(parents=True, exist_ok=True)
+    target = dst / src.name
+    print(f"Copying build -> {target.resolve()}/")
+    shutil.copytree(src, target, dirs_exist_ok=True)
+    return target
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument(
+        "install_dir",
+        nargs="?",
+        help="destination folder where the versioned llama.cpp build is copied (created if missing)",
+    )
     ap.add_argument("--dest", default=DEFAULT_DEST, help=f"download folder (default: {DEFAULT_DEST})")
     ap.add_argument("--dry-run", action="store_true", help="show what would be downloaded and exit")
     args = ap.parse_args()
@@ -236,7 +251,11 @@ def main():
 
     print(f"✔️ Prepared {main_dir.name}/")
 
-    # TODO: copy to destination folder
+    if not args.install_dir:
+        sys.exit("No destination folder given; run: python UpdateLlamaCpp.py <destination>")
+    install_dir = Path(args.install_dir)
+    installed_dir = copy_build(main_dir, install_dir)
+    print(f"✔️ Installed to {installed_dir.resolve()}/")
 
     # TODO: replace environment variable
 
