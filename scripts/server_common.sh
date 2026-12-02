@@ -414,24 +414,16 @@ is_server_healthy() {
 }
 
 
-## Print the fatal startup error found in the server log, if any.
-# Empty output means the server is still loading normally.
+## Return 0 when the server log contains a fatal startup error, 1 otherwise.
 # These patterns are emitted only when llama-server cannot initialise the
 # model or the arguments, so it is safe to react to them while waiting.
 check_startup_error() {
-    [[ -f "$SERVER_LOG" ]] || return 0
+    [[ -f "$SERVER_LOG" ]] || return 1
 
-    local err_msg
-    err_msg=$(check_arg_error "$SERVER_LOG")
-    if [[ -z "$err_msg" ]]; then
-        err_msg=$(check_load_model_fail "$SERVER_LOG")
-    fi
-    if [[ -z "$err_msg" ]]; then
-        err_msg=$(grep -a 'failed to load model' "$SERVER_LOG" | tail -n 1 | sed -E 's/^[[:space:]]*//')
-    fi
-
-    [[ -n "$err_msg" ]] && printf '%s\n' "$err_msg"
-    return 0
+    grep -a -q -e 'error while handling argument' \
+                 -e 'context type MTP requested but model' \
+                 -e 'exiting due to model loading error' \
+                 -e 'failed to load model' "$SERVER_LOG"
 }
 
 
@@ -439,11 +431,18 @@ check_startup_error() {
 # The server log is inspected on every tick, so a fatal startup error is reported
 # as soon as it appears instead of after the whole timeout.
 # Prints "error=Failed to start model" on stdout and returns 1 when the server
-# cannot start. Callers own the terminal title.
+# cannot start. Timeout and poll interval must be positive integers. Callers own
+# the terminal title.
 wait_for_server_ready() {
     debug_function "wait_for_server_ready"
+    if [[ ! "$SERVER_START_TIMEOUT_S" =~ ^[1-9][0-9]*$ || ! "$SERVER_START_POLL_INTERVAL_S" =~ ^[1-9][0-9]*$ ]]; then
+        printf '❌ ERROR: Server startup timeout settings must be positive integers\n' >&2
+        printf 'error=Invalid server startup timeout settings\n'
+        return 1
+    fi
+
     local max_ticks=$(( SERVER_START_TIMEOUT_S / SERVER_START_POLL_INTERVAL_S ))
-    local err_msg
+    (( max_ticks < 1 )) && max_ticks=1
 
     echo -n "Waiting for llama-server to load model..." >&2
     for (( tick = 1; tick <= max_ticks; tick++ )); do
@@ -452,8 +451,7 @@ wait_for_server_ready() {
             return 0
         fi
 
-        err_msg=$(check_startup_error)
-        if [[ -n "$err_msg" ]]; then
+        if check_startup_error; then
             printf '❌ ERROR: Failed to start model\n' >&2
             printf 'error=Failed to start model\n'
             return 1
