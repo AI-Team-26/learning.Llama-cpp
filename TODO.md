@@ -7,10 +7,6 @@
 
 ### Scripts robustness
 
-- Bug 16 | SERVER_LOG is a relative path (scripts/common.sh:13)
-  `logs/llama_server.log` only works when the script is launched from the repo root; check_startup_error then reads the wrong file.
-  Resolve it once against the script directory, so scripts work from any CWD.
-
 - Bug 18 | curl health poll has no timeout
   A server that accepts the connection but hangs blocks the wait loop past the 180 s budget.
   Add `--max-time 2 --connect-timeout 1` in `is_server_healthy()` (scripts/server_common.sh).
@@ -63,6 +59,8 @@
   Tool support is detected but constrained decoding is untested; needed for reliable tool calls and JSON answers.
 
 ## Done
+
+- [fix/38_bug16_server_log_path] Bug 16 — log paths resolved against the scripts folder, work from any CWD
 
 - [fix/35_bug17_startup_timeout] Bug 17 — single `wait_for_server_ready()` with `SERVER_START_TIMEOUT_S`, log inspected on every tick
 

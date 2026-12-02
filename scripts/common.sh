@@ -10,7 +10,12 @@ LLAMA_BINS_FOLDER="$LLAMACPP"
 #LLAMA_BINS_FOLDER="D:\Standalone Programs\llama-b10098-bin-win-cuda-12.4-x64"  # b10098 CUDA 12
 
 SERVER_PORT=8001
-SERVER_LOG=logs/llama_server.log
+
+## Logs live in scripts/logs regardless of the caller's working directory
+SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LOG_DIR="$SCRIPTS_DIR/logs"
+mkdir -p "$LOG_DIR"
+SERVER_LOG="$LOG_DIR/llama_server.log"
 
 ## How long to wait for llama-server to become ready before giving up
 SERVER_START_TIMEOUT_S="${SERVER_START_TIMEOUT_S:-180}"
