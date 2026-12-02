@@ -384,6 +384,6 @@ start_server() {
         return 0
     fi
 
-    set_title "🦙 🔴 failed to start model"
+    set_title "🦙 🔴 error $model_id"
     return 1
 }
