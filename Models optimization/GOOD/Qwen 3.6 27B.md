@@ -113,19 +113,25 @@ model=Qwen3.6-27B-Fable-Fus-711-UnHeretic-NM-DAU-NEO-MAX-NEO-LOW-MTP-IQ4_XS_davi
 ctx_k=64
 gpu_layers=99
 cpu_moe=0
-spec=mtp
+quant=q8_0/q4_0
+spec=draft-mtp,ngram-simle
 draft_model=none
-predict_token=4/6
+predict_token=1/4
+ngram_values=24/24
 jinja=0
 batch=1024
 ubatch=512
 _test_model
 
-| Speed   | Ctx   | MoE | GPU   | VRAM | VRAM/RAM  | Cache | Tokens | Time | Prediction                       | Batch/Ub. | Note       |
-| ------- | ----- | --- | ----- | ---- | --------- | ----- | ------ | ---- | -------------------------------- | --------- |----------- |
-|  15 t/s |  64 k |   0 | 66/66 | 15.3 | 13.5/0.1  | q4_0  |    690 |  45s | N-gram      N=6 M=12 min=1 (43%) |  1024/512 |            |
-|  15 t/s |  64 k |   3 | 66/66 | 15.3 | 13.5/0.1  | q4_0  |    690 |  45s | N-gram      N=6 M=12 min=1 (43%) |  1024/512 |            |
-|  15 t/s |  64 k |   0 | 66/66 | 15.7 | 13.5/0.1  | q4_0  |    837 |  56s | MTP                     -- (95%) |  1024/512 |            |
+| Speed   | Ctx   | MoE | GPU   | VRAM | VRAM/RAM  | CH  (draft) | Tokens | Time | Speculative Prediction                       | Batch/Ub. | Note              |
+| ------- | ----- | --- | ----- | ---- | --------- | ----------- | ------ | ---- | -------------------------------------------- | --------- |------------------ |
+|  38 t/s |  64 k |   0 | 66/66 | 15.7 | 13.5/0.1  | q4_0 (q4_0) |    645 |  17s | 90% = MTP 1/4 (98%) N-gram 24/24/1 (---)     |  1024/512 |                   |
+|  33 t/s |  64 k |   0 | 66/66 | 15.7 | 13.5/0.1  | q4_0 (q4_0) |    692 |  21s | 90% = MTP 1/3 (97%) N-gram 24/24/1 (---)     |  1024/512 |                   |
+|  38 t/s |  56 k |   0 | 66/66 | 15.6 | 13.5/0.1  | q4_0 (q4_0) |    692 |  18s | 90% = MTP 1/3 (97%) N-gram 24/24/1 (---)     |  1024/512 |                   |
+|  39 t/s |  32 k |   0 | 66/66 | 15.5 | 13.5/0.1  | q8_0 (q8_0) |    700 |  17s | 85% = MTP 1/4 (93%) N-gram 24/24/1 (---)     |  1024/512 |                   |
+|   9 t/s |  48 k |   0 | 66/66 | 15.7 | 13.5/0.1  | q8_0 (q4_0) |    700 |  74s | 85% = MTP 1/4 (94%) N-gram 24/24/1 (---)     |  1024/512 |                   |
+
+
 
 
 model=Qwen3.6-27B-Cerebellum-v5-Q2_K_deucebucket.gguf

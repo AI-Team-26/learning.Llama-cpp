@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 source common.sh
 
+#set -euo pipefail
+
 ## This is called by specific models, look at their specific .md file.
 
 # Functions
@@ -82,6 +84,7 @@ get_current_model() {
 #   batch: batch and ubatch size
 start_server() {
     debug_function "start_server"
+
     local model_file="$1"
     local ctx_k="$2"
     local gpu_layers="$3"
@@ -165,6 +168,7 @@ start_server() {
     local args=(
         --host 127.0.0.1 \
         --port "$SERVER_PORT" \
+        --cors-origins "http://host.docker.internal:8001" \
         --seed "1" \
         --model "$model_path" \
         #--alias 'unsloth/Qwen3.6-27B-MTP-GGUF'
@@ -194,8 +198,8 @@ start_server() {
         #--ctx-checkpoints 4 --checkpoint-min-step 16384
         #--ctx-checkpoints 2 --checkpoint-min-step 8192 \
         #--ctx-checkpoints 16 --checkpoint-min-step 256 \
-        #--ctx-checkpoints 8 --checkpoint-min-step 2048 \
-        --ctx-checkpoints 2 --checkpoint-min-step 2048 \
+        --ctx-checkpoints 8 --checkpoint-min-step 2048 \
+        #--ctx-checkpoints 2 --checkpoint-min-step 2048 \   # for Qwen Q4 and simila, trick to prevent memory accumulation and OOM crashes.
 
         #--hip-fa-force-vec on \
 
@@ -205,7 +209,7 @@ start_server() {
         #--spec-draft-adaptive \
 
         # --cache-ram 16384    # it use RAM that can be used for bigger context
-        --cache-ram 2048 \
+        #--cache-ram 2048 \    # set lower
 
         #--metrics \
         #--perf \
@@ -268,11 +272,12 @@ start_server() {
     # shellcheck disable=SC2034  # kept as the documented default for the "pred_type" output key
     local pred_type="none" # default value
 
-    # Disable RAM "cache" if no MoE or GPU offloading
+    # Reduce RAM "cache" if no MoE or GPU offloading
     if [[ "$cpu_moe" != "0" || "$gpu_layers" != "99" ]]; then
         args+=(--cache-ram 4096) 
     else
-        args+=(--cache-ram 0) 
+        #args+=(--cache-ram 0)
+        args+=(--cache-ram 2048)
     fi
 
     [[ "$spec" != "none" ]] && args+=(--spec-type "$spec")
@@ -405,7 +410,7 @@ start_server() {
 
 ## Returns 0 when llama-server answers 200 on /health, 1 otherwise.
 is_server_healthy() {
-    curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:${SERVER_PORT}/health" | grep -q "200"
+    curl -s -f -m 2 "http://127.0.0.1:${SERVER_PORT}/health" > /dev/null
 }
 
 
@@ -433,8 +438,8 @@ check_startup_error() {
 ## Wait until the server answers on /health, polling every SERVER_START_POLL_INTERVAL_S.
 # The server log is inspected on every tick, so a fatal startup error is reported
 # as soon as it appears instead of after the whole timeout.
-# Prints the found error as "error=<message>" on stdout and returns 1 when the
-# server cannot start. Callers own the terminal title.
+# Prints "error=Failed to start model" on stdout and returns 1 when the server
+# cannot start. Callers own the terminal title.
 wait_for_server_ready() {
     debug_function "wait_for_server_ready"
     local max_ticks=$(( SERVER_START_TIMEOUT_S / SERVER_START_POLL_INTERVAL_S ))
@@ -449,9 +454,8 @@ wait_for_server_ready() {
 
         err_msg=$(check_startup_error)
         if [[ -n "$err_msg" ]]; then
-            # printf with '%s' keeps any % in the log line from being interpreted
-            printf '❌ ERROR: Failed to start model: %s%s%s\n' "$gray_light" "$err_msg" "$reset" >&2
-            printf 'error=%s\n' "$err_msg"
+            printf '❌ ERROR: Failed to start model\n' >&2
+            printf 'error=Failed to start model\n'
             return 1
         fi
 
@@ -460,10 +464,8 @@ wait_for_server_ready() {
     done
 
     echo " not ready after ${SERVER_START_TIMEOUT_S} seconds" >&2
-    err_msg=$(check_load_model_fail "$SERVER_LOG")
-    [[ -z "$err_msg" ]] && err_msg="Failed to start model"
-    printf '❌ ERROR: %s%s%s\n' "$gray_light" "$err_msg" "$reset" >&2
-    printf 'error=%s\n' "$err_msg"
+    printf '❌ ERROR: Failed to start model\n' >&2
+    printf 'error=Failed to start model\n'
     return 1
 }
 
@@ -471,7 +473,8 @@ wait_for_server_ready() {
 stop_server() {
     debug_function "stop_server"
     local PID
-    PID=$(tasklist | grep "llama-server" | awk '{print $2}' | head -n 1)
+    #PID=$(tasklist | grep "llama-server" | awk '{print $2}' | head -n 1)  # return 1 when grep find nothing
+    PID=$(tasklist | awk '/llama-server/ { print $2; exit }')
 
     if [[ -n "$PID" ]]; then
 

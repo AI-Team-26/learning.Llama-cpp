@@ -1,24 +1,34 @@
 #!/usr/bin/env python3
 """
-Step 1: download the latest llama.cpp Windows x64 CUDA 12 build and the matching
-CUDA runtime (cudart) DLLs from https://github.com/ggml-org/llama.cpp/releases
+Download the latest llama.cpp Windows x64 CUDA 12 build and the matching CUDA
+runtime (cudart) DLLs, then prepare the build folder and copy it into a
+destination folder, keeping the versioned folder name.
 
-Files downloaded (example for tag b11060):
+The cudart DLLs are placed next to llama-server.exe, then the cudart folder and
+the downloaded archives are deleted, leaving only the ready llama.cpp folder.
+On Windows the LLAMACPP user environment variable is updated to point at the
+copied versioned folder, so the shell scripts find the new build.
+
+Archives downloaded (example for tag b11060):
   llama-b11060-bin-win-cuda-12.4-x64.zip
   cudart-llama-bin-win-cuda-12.4-x64.zip
 
 Usage:
-    python download_llama_cpp.py                     # -> D:/Downloads
-    python download_llama_cpp.py --dest E:/Somewhere
-    python download_llama_cpp.py --dry-run           # only show what would be downloaded
+    python UpdateLlamaCpp.py <destination>        # copies llama-b.../ into <destination>
+    python UpdateLlamaCpp.py --dest E:/Somewhere
+    python UpdateLlamaCpp.py --dry-run            # only show what would be downloaded
 """
 import argparse
 import hashlib
 import json
+import os
 import re
+import shutil
+import subprocess
 import sys
 import urllib.error
 import urllib.request
+import zipfile
 from pathlib import Path
 
 REPO = "ggml-org/llama.cpp"
@@ -29,6 +39,7 @@ DEFAULT_DEST = "D:/Downloads"
 # CUDA major version only. The release filenames always carry the minor (e.g. "-bin-win-cuda-12.4-x64.zip"), so it can be matched but never built.
 CUDA_VERSION = "12"
 FEED_TAG_RETRIES = 5  # recent builds the no-API fallback inspects; the newest may still be uploading
+LLAMACPP_ENV = "LLAMACPP"  # Windows user environment variable pointing at the active build folder
 
 
 def http_open(url, accept="*/*", method="GET"):
@@ -161,8 +172,72 @@ def download(asset, dest_dir):
     return target
 
 
+def extract_zip(zip_path):
+    """Extract a downloaded archive into a sibling folder named after it."""
+    target = zip_path.with_suffix("")
+    target.mkdir(parents=True, exist_ok=True)
+    print(f"Extracting {zip_path.name} -> {target.name}/")
+    with zipfile.ZipFile(zip_path) as zf:
+        zf.extractall(target)
+    return target
+
+
+def copy_cuda_dlls(cudart_dir, llama_dir):
+    """Copy the CUDA runtime DLLs next to llama-server.exe."""
+    dlls = sorted(cudart_dir.glob("*.dll"))
+    if not dlls:
+        sys.exit(f"No CUDA runtime DLLs found in {cudart_dir}; cannot prepare the build.")
+    print(f"Copying CUDA runtime DLLs -> {llama_dir.name}/")
+    for dll in dlls:
+        shutil.copy2(dll, llama_dir / dll.name)
+        print(f"  {dll.name}")
+    return len(dlls)
+
+
+def remove_artifacts(zip_paths, cudart_dir):
+    """Delete the now-merged cudart folder and the downloaded archives."""
+    if cudart_dir is not None:
+        shutil.rmtree(cudart_dir)
+        print(f"Removed {cudart_dir.name}/")
+    for zip_path in zip_paths:
+        zip_path.unlink(missing_ok=True)
+        print(f"Removed {zip_path.name}")
+
+
+def copy_build(src, dst):
+    """Copy the prepared build folder into the destination folder, keeping its versioned name."""
+    dst.mkdir(parents=True, exist_ok=True)
+    target = dst / src.name
+    print(f"Copying build -> {target.resolve()}/")
+    shutil.copytree(src, target, dirs_exist_ok=True)
+    return target
+
+
+def set_windows_env_var(name, value):
+    """Persist the value to the Windows user environment and expose it now."""
+    if os.name != "nt":
+        print(f"⚠️ {name} was not set: this is not a Windows session.")
+        return
+    if len(value) > 1024:
+        sys.exit(f"{name} value is longer than 1024 characters; setx cannot store it.")
+    try:
+        subprocess.run(["setx", name, value], check=True, capture_output=True, text=True)
+    except FileNotFoundError:
+        sys.exit("setx.exe was not found; cannot set the environment variable.")
+    except subprocess.CalledProcessError as e:
+        detail = (e.stderr or e.stdout or "").strip()
+        sys.exit(f"Failed to set {name}={value}: {detail}")
+    os.environ[name] = value
+    print(f"✔️ {name}={value}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument(
+        "install_dir",
+        nargs="?",
+        help="destination folder where the versioned llama.cpp build is copied (created if missing)",
+    )
     ap.add_argument("--dest", default=DEFAULT_DEST, help=f"download folder (default: {DEFAULT_DEST})")
     ap.add_argument("--dry-run", action="store_true", help="show what would be downloaded and exit")
     args = ap.parse_args()
@@ -177,17 +252,34 @@ def main():
     dest = Path(args.dest)
     dest.mkdir(parents=True, exist_ok=True)
     print(f"**Downloading to:** {dest.resolve()}")
+    main_dir = None
+    cudart_dir = None
+    zip_paths = []
     for a in assets:
-        download(a, dest)
-    print(f"✔️ Downloaded")
+        zip_path = download(a, dest)
+        zip_paths.append(zip_path)
+        folder = extract_zip(zip_path)
+        if a["name"].startswith("cudart-"):
+            cudart_dir = folder
+        else:
+            main_dir = folder
 
-    # TODO: extract the zips into their folders
+    if main_dir is None:
+        sys.exit("No llama.cpp Windows build was downloaded.")
+    if cudart_dir is not None:
+        copy_cuda_dlls(cudart_dir, main_dir)
+    else:
+        print("Warning: no cudart archive found; CUDA runtime DLLs were not copied.")
+    remove_artifacts(zip_paths, cudart_dir)
 
-    # TODO: move cuda dll into the llama.cpp folder and delete the dll folder and the zip files
+    print(f"✔️ Prepared {main_dir.name}/")
 
-    # TODO: copy to destination folder
-
-    # TODO: replace environment variable
+    if not args.install_dir:
+        sys.exit("No destination folder given; run: python UpdateLlamaCpp.py <destination>")
+    install_dir = Path(args.install_dir)
+    installed_dir = copy_build(main_dir, install_dir)
+    print(f"✔️ Installed to {installed_dir.resolve()}/")
+    set_windows_env_var(LLAMACPP_ENV, str(installed_dir.resolve()))
 
 if __name__ == "__main__":
     main()

@@ -4,6 +4,8 @@ source server_common.sh
 
 test_code_file="test_code.fs"
 
+set -euo pipefail
+
 # call the model with a pompt that check if the model supports OpenAI tools calling
 test_call() {
     debug_function "test_call"
@@ -191,8 +193,8 @@ llamacpp_run() {
     # monitor the log for lines like this, to capture the t/s at the end:
     # 5.27.807.417 I slot print_timing: id  0 | task 0 | n_decoded =    735, tg =   3.79 t/s, tg_3s =   3.33 t/s
     (
-        # tail -n 0 ensures we only look at new log entries generated during this run
-        tail -n 0 -f "$SERVER_LOG" 2>/dev/null | while read -r line; do
+        # -n 0: only new lines; --pid: exit when curl dies, so no orphan tail keeps the terminal open
+        tail -n 0 -f --pid="$curl_pid" "$SERVER_LOG" 2>/dev/null | while read -r line; do
             if [[ "$line" == *"print_timing"* ]]; then
                 if [[ "$line" =~ tg_3s[[:space:]]*=[[:space:]]*([0-9.]+) ]]; then
                     local speed="${BASH_REMATCH[1]}"
@@ -212,15 +214,12 @@ llamacpp_run() {
     ) &
     local monitor_pid=$!
 
-    # Wait for curl and catch its exit status
-    wait "$curl_pid" 2>/dev/null
-    local curl_status=$?
+    # 143 = killed by the monitor; || keeps set -e from aborting here
+    local curl_status=0
+    wait "$curl_pid" 2>/dev/null || curl_status=$?
 
-    # Immediately kill the background monitor loop
-    # Give the monitor a brief moment to register exit status if it tripped
-    sleep 0.2
-    kill "$monitor_pid" 2>/dev/null
-    wait "$monitor_pid" 2>/dev/null
+    # the monitor exits by itself once curl is gone (tail --pid)
+    wait "$monitor_pid" 2>/dev/null || true
 
 
     # If curl_status is 143, it means it was terminated by our monitor code
@@ -303,7 +302,7 @@ llamacpp_run() {
 
     if [[ -z "$final_usage_chunk" ]]; then
          echo "❌ ERROR: Failed to extract .usage.completion_tokens from json_stream" >&2
-         printf 'error=Failed to extract .usage.completion_tokens n'
+         printf 'error=Failed to extract .usage.completion_tokens\n'
          return 1
     fi
 
