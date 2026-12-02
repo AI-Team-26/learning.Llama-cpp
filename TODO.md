@@ -8,7 +8,7 @@
 ### Scripts robustness
 
 - Bug 16 | SERVER_LOG is a relative path (scripts/common.sh:13)
-  `logs/llama_server.log` only works when the script is launched from the repo root; check_arg_error / check_load_model_fail then read the wrong file.
+  `logs/llama_server.log` only works when the script is launched from the repo root; check_startup_error then reads the wrong file.
   Resolve it once against the script directory, so scripts work from any CWD.
 
 - Bug 18 | curl health poll has no timeout

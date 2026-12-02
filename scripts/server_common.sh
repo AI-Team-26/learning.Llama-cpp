@@ -415,15 +415,17 @@ is_server_healthy() {
 
 
 ## Return 0 when the server log contains a fatal startup error, 1 otherwise.
-# These patterns are emitted only when llama-server cannot initialise the
-# model or the arguments, so it is safe to react to them while waiting.
+# The helper functions keep the fatal-pattern lists in one place.
 check_startup_error() {
     [[ -f "$SERVER_LOG" ]] || return 1
 
-    grep -a -q -e 'error while handling argument' \
-                 -e 'context type MTP requested but model' \
-                 -e 'exiting due to model loading error' \
-                 -e 'failed to load model' "$SERVER_LOG"
+    local err_msg
+    err_msg=$(check_arg_error "$SERVER_LOG")
+    [[ -n "$err_msg" ]] && return 0
+    err_msg=$(check_load_model_fail "$SERVER_LOG")
+    [[ -n "$err_msg" ]] && return 0
+
+    grep -a -q 'failed to load model' "$SERVER_LOG"
 }
 
 
@@ -457,8 +459,10 @@ wait_for_server_ready() {
             return 1
         fi
 
-        echo -n "." >&2
-        sleep "$SERVER_START_POLL_INTERVAL_S"
+        if (( tick < max_ticks )); then
+            echo -n "." >&2
+            sleep "$SERVER_START_POLL_INTERVAL_S"
+        fi
     done
 
     echo " not ready after ${SERVER_START_TIMEOUT_S} seconds" >&2
