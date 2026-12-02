@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-source common.sh
-source server_common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/server_common.sh"
 
 test_code_file="test_code.fs"
 

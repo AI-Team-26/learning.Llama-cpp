@@ -4,8 +4,8 @@
 # Use a subshell to temporary access source file (avoiding override functions)
 # (source "$LLAMACPP_SCRIPTS_DIRECTORY/start_server_prod.sh"; start_server)
 
-source common.sh
-source server_common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/server_common.sh"
 
 models_config_file="models_config.yaml"
 
@@ -13,7 +13,6 @@ models_config_file="models_config.yaml"
 set_title() {
     printf '\033]2;%s\007' "$1"
 }
-#path="$(dirname $BASH_SOURCE[1])"  # this works but we need to be in this folder anyway because of the previous sourcing (common.sh)
 
 
 if [[ ! -f "$models_config_file" ]]; then
@@ -365,7 +364,7 @@ start_server() {
     # `start /c` does not work because the arguments have space, quotes...
     # I GAVE UP, making something more complicated (create a PowerShell script on the fly to run it... is crazy, I prefer to create a separate proper program to manage llama-server)
     ("$LLAMA_BINS_FOLDER/llama-server.exe" "${args[@]}" \
-        > $SERVER_LOG 2>&1 & ) >/dev/null
+        > "$SERVER_LOG" 2>&1 & ) >/dev/null
 
     #nohup "$LLAMA_BINS_FOLDER/llama-server.exe" "${args[@]}" > $SERVER_LOG 2>&1 &
     #CMDLINE="start \"\" /B \"$LLAMA_BINS_FOLDER/llama-server.exe\" ${args[@]} > \"$SERVER_LOG\" 2>&1"

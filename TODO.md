@@ -60,7 +60,7 @@
 
 ## Done
 
-- [fix/38_bug16_server_log_path] Bug 16 — log paths resolved against the scripts folder, work from any CWD
+- [fix/38_bug16_server_log_path] Bug 16 — log paths and source paths work from any CWD; config/test-data files still read from CWD
 
 - [fix/35_bug17_startup_timeout] Bug 17 — single `wait_for_server_ready()` with `SERVER_START_TIMEOUT_S`, log inspected on every tick
 

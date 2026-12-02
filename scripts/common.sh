@@ -1,6 +1,6 @@
 # shellcheck disable=SC2034
 
-source debug.sh
+source "$(dirname "${BASH_SOURCE[0]}")/debug.sh"
 
 ### Folder with the .gguf files
 GGUF_FOLDER="L:\GGUF"

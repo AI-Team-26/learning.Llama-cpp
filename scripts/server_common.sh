@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-source common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 #set -euo pipefail
 
@@ -377,14 +377,14 @@ start_server() {
     fi
 
     # clean log
-    echo "" > $SERVER_LOG
+    echo "" > "$SERVER_LOG"
 
     # Start the server and suppress the initial PID notificatoion 
     #{ "$LLAMA_BINS_FOLDER/llama-server.exe" "${args[@]}" \
     #    > logs/llama_server.log 2>&1 & } >/dev/null
 
     ("$LLAMA_BINS_FOLDER/llama-server.exe" "${args[@]}" \
-        > $SERVER_LOG 2>&1 & ) >/dev/null
+        > "$SERVER_LOG" 2>&1 & ) >/dev/null
 
 
     # from Git Bash, assuming LLAMA_BINS_FOLDER=/c/Path/To/Llama

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Checks that SERVER_LOG points inside scripts/logs with an absolute path,
-# even when common.sh is sourced from a different working directory.
+# and that the source chain works, even when the scripts are sourced
+# from a different working directory.
 
 set -u
 export LLAMACPP=/tmp
@@ -9,8 +10,12 @@ repo_dir="$(cd "$(dirname "$0")/../.." && pwd)"
 fail=0
 work_dir=$(mktemp -d)
 cd "$work_dir" || exit 1
-source "$repo_dir/scripts/debug.sh" >/dev/null 2>&1
-source "$repo_dir/scripts/common.sh" >/dev/null 2>&1
+if source "$repo_dir/scripts/server_common.sh" && declare -F debug_function >/dev/null; then
+    echo "PASS source chain works from a foreign CWD"
+else
+    echo "FAIL source chain broken from a foreign CWD"
+    fail=1
+fi
 
 expected="$repo_dir/scripts/logs/llama_server.log"
 if [[ "$SERVER_LOG" == "$expected" ]]; then
