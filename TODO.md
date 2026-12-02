@@ -7,11 +7,6 @@
 
 ### Scripts robustness
 
-- Bug 15 | printf format-string bugs in the scripts
-  `printf "error=$arg_err\n"` (scripts/server_common.sh, scripts/test_models_common.sh) uses log text as the format string, so any `%` corrupts the message (`100% foo` -> `1000 foo`).
-  scripts/test_models_common.sh:319 also drops the value: `printf 'error=Failed to extract .usage.completion_tokens n'` (no `%s`, literal `n` instead of `\n`).
-  Use `printf 'error=%s\n' "$value"` everywhere.
-
 - Bug 16 | SERVER_LOG is a relative path (scripts/common.sh:13)
   `logs/llama_server.log` only works when the script is launched from the repo root; check_arg_error / check_load_model_fail then read the wrong file.
   Resolve it once against the script directory, so scripts work from any CWD.
@@ -75,6 +70,8 @@
   Tool support is detected but constrained decoding is untested; needed for reliable tool calls and JSON answers.
 
 ## Done
+
+- [fix/36_bug15_printf_format] Bug 15 — printf format-string bugs: missing `\n`, dropped value in test_models_common.sh, %-unsafe debug.sh print
 
 - [feat/25_1_update_llamacpp_extraction] Feature 25.1 — extract the downloaded llama.cpp and cudart zips into their own folders
 - [feat/25_2_update_llamacpp_copy_dll] Feature 25.2 — copy cudart DLLs into the llama.cpp folder, then remove the cudart folder and archives
