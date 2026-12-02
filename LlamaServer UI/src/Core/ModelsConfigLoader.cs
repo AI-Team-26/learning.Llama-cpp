@@ -1,14 +1,15 @@
-// TODO(feat/sharpyaml-swap): replace YamlDotNet with SharpYaml.
-// Use YamlSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower },
-// drop all [YamlMember] aliases from ModelConfig except UBatch
-// ([JsonPropertyName("ubatch")], since STJ snake_case yields "u_batch").
-using YamlDotNet.Core;
-using YamlDotNet.Serialization;
+using System.Text.Json;
+using SharpYaml;
 
 namespace LlamaServerCore;
 
 public static class ModelsConfigLoader
 {
+    private static readonly YamlSerializerOptions Options = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+    };
+
     /// <summary>
     /// Parses the .models map of a models_config.yaml file.
     /// Unknown keys (note, pi_agent_model, ...) are ignored.
@@ -18,14 +19,10 @@ public static class ModelsConfigLoader
         if (!File.Exists(path))
             throw new FileNotFoundException($"Model config not found: '{path}'", path);
 
-        var deserializer = new DeserializerBuilder()
-            .IgnoreUnmatchedProperties()
-            .Build();
-
         try
         {
-            var root = deserializer.Deserialize<ModelsRoot>(File.ReadAllText(path));
-            return root.Models ?? new Dictionary<string, ModelConfig>();
+            var root = YamlSerializer.Deserialize<ModelsRoot>(File.ReadAllText(path), Options);
+            return root?.Models ?? new Dictionary<string, ModelConfig>();
         }
         catch (YamlException ex)
         {
@@ -36,7 +33,6 @@ public static class ModelsConfigLoader
 
     private sealed class ModelsRoot
     {
-        [YamlMember(Alias = "models")]
         public Dictionary<string, ModelConfig>? Models { get; set; }
     }
 }

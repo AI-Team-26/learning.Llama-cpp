@@ -34,10 +34,27 @@ models:
     spec_ngram_simple_min_hits: 1
     jinja: 1
 
+  RVN-IQ4_XS-multilingual-mtp_56k:
+    note: "Uncensored"
+    file: RVN-IQ4_XS-multilingual-mtp.gguf
+    ctx_k: 56
+    gpu_layers: 99
+    cpu_moe: 0
+    quant: q8_0/q4_0
+    batch: 1024
+    ubatch: 512
+    spec_type: draft-mtp,ngram-simple
+    spec_draft_n_min: 1
+    spec_draft_n_max: 3
+    spec_ngram_simple_size_n: 16
+    spec_ngram_simple_size_m: 16
+    spec_ngram_simple_min_hits: 1
+    jinja: 1    
+
 
 ### Qwen 3.8 27B | Q4 ###
 
-  Qwen3.8_27B_UD-IQ4_XS_[Unsloth]_[52k]:
+  Qwen3.8_27B_UD-IQ4_XS_[Unsloth]_Q8_Q4_[52k]:
     note: "🥇"
     file: Qwen3.8-27B-UD-IQ4_XS_unsloth.gguf
     ctx_k: 52
@@ -51,7 +68,7 @@ models:
     spec_draft_n_max: 2
     jinja: 0
 
-  Qwen3.8_27B_UD-IQ4_XS_[Unsloth]_[48k]_ngram:
+  Qwen3.8_27B_UD-IQ4_XS_[Unsloth]_Q8_Q4_[48k]_ngram:
     note: "🥇"
     file: Qwen3.8-27B-UD-IQ4_XS_unsloth.gguf
     ctx_k: 48
@@ -59,37 +76,6 @@ models:
     cpu_moe: 0
     quant: q8_0/q4_0
     batch: 1024
-    ubatch: 256
-    spec_type: draft-mtp,ngram-simple
-    spec_draft_n_min: 1
-    spec_draft_n_max: 3
-    spec_ngram_simple_size_n: 24
-    spec_ngram_simple_size_m: 24
-    spec_ngram_simple_min_hits: 1
-    jinja: 0
-
-  Qwen3.8_27B_UD-IQ4_XS_[Unsloth]_Q8_Q8_[52k]:
-    note: "🥇"
-    file: Qwen3.8-27B-UD-IQ4_XS_unsloth.gguf
-    ctx_k: 52
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q8_0
-    batch: 1024
-    ubatch: 512
-    spec_type: draft-mtp
-    spec_draft_n_min: 1
-    spec_draft_n_max: 2
-    jinja: 0
-
-  Qwen3.8_27B_UD-IQ4_XS_[Unsloth]_Q8_Q8_[48k]_ngram:
-    note: "🥇"
-    file: Qwen3.8-27B-UD-IQ4_XS_unsloth.gguf
-    ctx_k: 48
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q8_0
-    batch: 1024
     ubatch: 512
     spec_type: draft-mtp,ngram-simple
     spec_draft_n_min: 1
@@ -98,6 +84,7 @@ models:
     spec_ngram_simple_size_m: 24
     spec_ngram_simple_min_hits: 1
     jinja: 0
+
 
   Qwen3.8_27B_UD-IQ4_XS_[Unsloth]_Q4_Q4_[64k]_ngram:
     note: "🥇"
@@ -321,6 +308,23 @@ models:
     spec_ngram_simple_min_hits: 1
     jinja: 0
 
+  🥇_Qwen3.8-27B_UD-Q3-K-XL_[Unsloth]_Q8_Q4_[64k]:
+    note: "🥇"
+    file: Qwen3.8-27B-UD-Q3_K_XL_unsloth.gguf
+    ctx_k: 64
+    gpu_layers: 99
+    cpu_moe: 0
+    quant: q8_0/q4_0
+    batch: 1024
+    ubatch: 512
+    spec_type: draft-mtp
+    spec_draft_n_min: 1
+    spec_draft_n_max: 4
+    spec_ngram_simple_size_n: 24
+    spec_ngram_simple_size_m: 24
+    spec_ngram_simple_min_hits: 1
+    jinja: 0
+
   Qwen3.8-27B-Uncensored-Aggressive-IQ3_M_(HauhauCS)_[128k]:
     file: Qwen3.8-27B-Uncensored-Aggressive-IQ3_M_HauhauCS.gguf
     ctx_k: 128
@@ -336,160 +340,9 @@ models:
 
 ### Swift | Q4 ###
 
-  Swift-1.5-Qwen3.8-27b.i1-IQ4_XS_[mrradermacher]_Q4_[48k]:
-    note: super fast but much less intelligent
-    file: Swift-1.5-Qwen3.8-27b.i1-IQ4_XS_mrradermacher.gguf
-    ctx_k: 48
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q8_0/q4_0
-    batch: 1024
-    ubatch: 512
-    spec_type: draft-mtp
-    spec_draft_n_min: 1
-    spec_draft_n_max: 2
-    jinja: 1
-
-  Swift-1.5-Qwen3.8-27B-IQ4_XS_[ukisai]_Q4_[48k]:
-    file: Swift-1.5-Qwen3.8-27B-IQ4_XS_ukisai.gguf
-    ctx_k: 48
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q4_0
-    batch: 1024
-    ubatch: 512
-    spec_type: draft-mtp
-    spec_draft_n_min: 1
-    spec_draft_n_max: 2
-    jinja: 1
-
-  Swift-1.5-Qwen3.8-27B-IQ4_XS_[ukisai]_Q4_[44k]_ngram:
-    file: Swift-1.5-Qwen3.8-27B-IQ4_XS_ukisai.gguf
-    ctx_k: 44
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q4_0
-    batch: 512
-    ubatch: 512
-    spec_type: draft-mtp,ngram-simple
-    spec_draft_n_min: 1
-    spec_draft_n_max: 3
-    spec_ngram_simple_size_n: 24
-    spec_ngram_simple_size_m: 24
-    spec_ngram_simple_min_hits: 1
-    jinja: 1
-
-  Swift-1.5-Qwen3.8-27B-IQ4_XS_(ukisai)_[36k]:
-    file: Swift-1.5-Qwen3.8-27B-IQ4_XS_ukisai.gguf
-    ctx_k: 36
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q8_0/q4_0
-    batch: 512
-    ubatch: 256
-    spec_type: draft-mtp,ngram-simple
-    spec_draft_n_min: 1
-    spec_draft_n_max: 2
-    spec_ngram_simple_size_n: 24
-    spec_ngram_simple_size_m: 24
-    spec_ngram_simple_min_hits: 1
-    jinja: 1
-
-  Swift-Qwen3.8-27B-IQ4_XS_[ahmeddelkilami01]_[64k]:
-    file: Swift-Qwen3.8-27b-i1-IQ4_XS-Smaller_ahmeddelkilami01.gguf
-    ctx_k: 64
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q8_0/q4_0
-    batch: 1024
-    ubatch: 512
-    spec_type: draft-mtp
-    spec_draft_n_min: 1
-    spec_draft_n_max: 3
-    jinja: 1
-
-  Swift-Qwen3.8-27B-IQ4_XS_[ahmeddelkilami01]_[64k]_ngram:
-    file: Swift-Qwen3.8-27b-i1-IQ4_XS-Smaller_ahmeddelkilami01.gguf
-    ctx_k: 64
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q8_0/q4_0
-    batch: 1024
-    ubatch: 512
-    spec_type: draft-mtp,ngram-simple
-    spec_draft_n_min: 1
-    spec_draft_n_max: 3
-    spec_ngram_simple_size_n: 24
-    spec_ngram_simple_size_m: 24
-    spec_ngram_simple_min_hits: 1
-    jinja: 1
-
-  Swift-Qwen3.8-27B-IQ4_XS_(ukisai)_[64k]:
-    file: Swift-1.5-Qwen3.8-27B-IQ4_XS_ukisai.gguf
-    ctx_k: 64
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q8_0/q4_0
-    batch: 2048
-    ubatch: 256
-    spec_type: draft-mtp,ngram-simple
-    spec_draft_n_min: 1
-    spec_draft_n_max: 3
-    spec_ngram_simple_size_n: 24
-    spec_ngram_simple_size_m: 24
-    spec_ngram_simple_min_hits: 1
-    jinja: 1
-
-
 ### Swift | Q3 ###
 
-  Swift-1.5-Qwen3.8-27B-heretic-GSQ-RCO-IQ3_S-mtp_[jegreene]_[64k]:
-    file: Swift-1.5-Qwen3.8-27B-heretic-GSQ-RCO-IQ3_S-mtp_jegreene.gguf
-    ctx_k: 64
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q8_0/q4_0
-    batch: 1024
-    ubatch: 256
-    spec_type: draft-mtp
-    spec_draft_n_min: 1
-    spec_draft_n_max: 4
-    jinja: 1
-
-  Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp_[ukisai]_[64k]:
-    file: Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp_ukisai.gguf
-    ctx_k: 64
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q8_0/q4_0
-    batch: 1024
-    ubatch: 256
-    spec_type: draft-mtp,ngram-simple
-    spec_draft_n_min: 1
-    spec_draft_n_max: 4
-    spec_ngram_simple_size_n: 24
-    spec_ngram_simple_size_m: 24
-    spec_ngram_simple_min_hits: 1
-    jinja: 1  
-
-  Swift-Qwen3.8-27B-IQ3_XS_[ukisai]_[64k]:
-    file: Swift-Qwen3.8-27B-IQ3_XS_ukisai.gguf
-    ctx_k: 64
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q8_0/q4_0
-    batch: 2048
-    ubatch: 512
-    spec_type: draft-mtp,ngram-simple
-    spec_draft_n_min: 1
-    spec_draft_n_max: 4
-    spec_ngram_simple_size_n: 24
-    spec_ngram_simple_size_m: 24
-    spec_ngram_simple_min_hits: 1
-    jinja: 1
-
-
-# North Mini Code
+### North Mini Code ###
 
   North-Mini-Code-1.0-UD-IQ4_XS_[Unsloth]_Q8_Q8_[64k]:
     file: North-Mini-Code-1.0-UD-IQ4_XS_unsloth.gguf

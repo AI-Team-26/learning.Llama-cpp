@@ -3,31 +3,7 @@
 ## Backlog
 
 
-- Feature 11: error while handling argument "--spec-type": unknown speculative type: ngram-simle while calling a-start (llam_erver_prod.sh)
-  UI still shows "Waiting for llama-server to load model" in loop .
-  It has to stop and show the error.
-  llama srver log:
-  ```
-  error while handling argument "--spec-type": unknown speculative type: ngram-simle
-
-    usage:
-        --spec-type none,draft-simple,draft-eagle3,draft-mtp,draft-dflash,draft-dspark,ngram-simple,ngram-map-k,ngram-map-k4v,ngram-mod,ngram-cache
-                                        comma-separated list of types of speculative decoding to use (default:
-                                        none)
-                                        
-                                        (env: LLAMA_ARG_SPEC_TYPE)
-  
-   to show complete usage, run with -h
-  ```
-
-- Feature 6 [feat/06_sharpyaml] | Llama Server UI: Replace YamlDotNet with SharpYaml (PropertyNamingPolicy=SnakeCaseLower); drop [YamlMember] aliases except [JsonPropertyName("ubatch")] on UBatch — TODO notes already in ModelsConfigLoader.cs/ModelConfig.cs
 - Feature 8 | Unify the llama-server call of test and prod calls
-
-- Epic 25 | UpdateLlamaCpp.py
-  - Feature 25.1 | UpdateLlamaCpp.py implement the extraction
-  - Feature 25.2 | UpdateLlamaCpp.py implement the copy of DLL into llama.cpp folder
-  - Feature 25.3 | UpdateLlamaCpp.py implement the copy to destination folder
-  - Feature 25.4 | UpdateLlamaCpp.py implement the replace of ENV
 
 ### Scripts robustness
 
@@ -49,6 +25,18 @@
 - Feature 15 | Fail fast on any fatal startup exit (generalizes the Bug 1 fix)
   The Bug 1 fix detects one log pattern; port already in use, missing DLL, CUDA init failure or a bad draft model still wait 180 s.
   Detect the process death (PID file / tasklist) instead of pattern-matching the log.
+
+- Feature 25 | Different temperature
+  This is the suggested values for Qwen3.8 Unsloth models
+  Thinking Mode: temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0, repetition_penalty=1.0
+  Instruct (or non-thinking) mode: temperature=0.7, top_p=0.80, top_k=20, min_p=0.0, presence_penalty=1.5, repetition_penalty=1.0
+
+- Bug 26 | manage error for unknown architecture
+  llama-server error in log: 0.03.226.185 E llama_model_load: error loading model: unknown model architecture: 'gigachat4'
+
+- Bug 27 [IMPORTANT] | When there is an error teh Bash, Gitbash in Windows, shell hang up. 
+  ❌ ERROR: Aborted_Low_Speed_Detected_3.52_ts 
+  Does not accept any  input, no CTRL+C, no CTRL+D, ESC... nothing.
 
 ### CI
 
@@ -85,7 +73,12 @@
 
 - [fix/36_bug15_printf_format] Bug 15 — printf format-string bugs: missing `\n`, dropped value in test_models_common.sh, %-unsafe debug.sh print
 
+- [feat/25_1_update_llamacpp_extraction] Feature 25.1 — extract the downloaded llama.cpp and cudart zips into their own folders
+- [feat/25_2_update_llamacpp_copy_dll] Feature 25.2 — copy cudart DLLs into the llama.cpp folder, then remove the cudart folder and archives
+- [feat/25_3_update_llamacpp_copy_destination] Feature 25.3 — copy the prepared versioned llama.cpp build folder into the destination folder passed as an argument
+- [feat/25_4_update_llamacpp_env_var] Feature 25.4 — set/replace the LLAMACPP env var with the new installed build folder
 - [fix/34_bug14_upd_llamacpp_scrape_fallback] Bug 14 — UpdateLlamaCpp.py: drop GITHUB_TOKEN, CUDA_VERSION="12" const, no-API fallback scrapes real asset names
+- [feat/06_sharpyaml] Feature 6 — Llama Server UI: replace YamlDotNet with SharpYaml (SnakeCaseLower naming)
 
 - [feat/13_shellcheck] Feature 13 — Add bash syntax check (shellcheck) in CI workflow for shell scripts
 - **[feat/12_shell_title_change]** Feature 12 — change the shell title when a local model is launched

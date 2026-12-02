@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 source common.sh
 
+#set -euo pipefail
+
 ## This is called by specific models, look at their specific .md file.
 
 # Functions
@@ -82,6 +84,7 @@ get_current_model() {
 #   batch: batch and ubatch size
 start_server() {
     debug_function "start_server"
+
     local model_file="$1"
     local ctx_k="$2"
     local gpu_layers="$3"
@@ -165,6 +168,7 @@ start_server() {
     local args=(
         --host 127.0.0.1 \
         --port "$SERVER_PORT" \
+        --cors-origins "http://host.docker.internal:8001" \
         --seed "1" \
         --model "$model_path" \
         #--alias 'unsloth/Qwen3.6-27B-MTP-GGUF'
@@ -194,8 +198,8 @@ start_server() {
         #--ctx-checkpoints 4 --checkpoint-min-step 16384
         #--ctx-checkpoints 2 --checkpoint-min-step 8192 \
         #--ctx-checkpoints 16 --checkpoint-min-step 256 \
-        #--ctx-checkpoints 8 --checkpoint-min-step 2048 \
-        --ctx-checkpoints 2 --checkpoint-min-step 2048 \
+        --ctx-checkpoints 8 --checkpoint-min-step 2048 \
+        #--ctx-checkpoints 2 --checkpoint-min-step 2048 \   # for Qwen Q4 and simila, trick to prevent memory accumulation and OOM crashes.
 
         #--hip-fa-force-vec on \
 
@@ -205,7 +209,7 @@ start_server() {
         #--spec-draft-adaptive \
 
         # --cache-ram 16384    # it use RAM that can be used for bigger context
-        --cache-ram 2048 \
+        #--cache-ram 2048 \    # set lower
 
         #--metrics \
         #--perf \
@@ -268,11 +272,12 @@ start_server() {
     # shellcheck disable=SC2034  # kept as the documented default for the "pred_type" output key
     local pred_type="none" # default value
 
-    # Disable RAM "cache" if no MoE or GPU offloading
+    # Reduce RAM "cache" if no MoE or GPU offloading
     if [[ "$cpu_moe" != "0" || "$gpu_layers" != "99" ]]; then
         args+=(--cache-ram 4096) 
     else
-        args+=(--cache-ram 0) 
+        #args+=(--cache-ram 0)
+        args+=(--cache-ram 2048)
     fi
 
     [[ "$spec" != "none" ]] && args+=(--spec-type "$spec")
@@ -401,12 +406,9 @@ start_server() {
     # Wait for the server to come alive (up to 30 seconds)
     echo -n "Waiting for llama-server to load model..." >&2
     for i in {1..60}; do
-        if curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:${SERVER_PORT}/health" | grep -q "200"; then
+        #if curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:${SERVER_PORT}/health" | grep -q "200"; then
+        if curl -s -f -m 2 "http://127.0.0.1:${SERVER_PORT}/health" > /dev/null; then
             echo "🚀 Ready!" >&2
-
-            #local vram_usage=$(get_readable_VRAM_usage)
-            #echo "VRAM used/total: $vram_usage" >&2
-
             break
         fi
 
@@ -420,7 +422,7 @@ start_server() {
         fi
 
         # fail fast if llama-server exited due to an invalid argument
-        fail_on_arg_error "$SERVER_LOG" "$model_id" || return 1
+        fail_on_arg_error "$SERVER_LOG" "$model_file" || return 1
 
         if [[ $i -eq 60 ]] ; then
             echo " not ready after 180 seconds" >&2
@@ -460,7 +462,8 @@ fail_on_arg_error() {
 stop_server() {
     debug_function "stop_server"
     local PID
-    PID=$(tasklist | grep "llama-server" | awk '{print $2}' | head -n 1)
+    #PID=$(tasklist | grep "llama-server" | awk '{print $2}' | head -n 1)  # return 1 when grep find nothing
+    PID=$(tasklist | awk '/llama-server/ { print $2; exit }')
 
     if [[ -n "$PID" ]]; then
 

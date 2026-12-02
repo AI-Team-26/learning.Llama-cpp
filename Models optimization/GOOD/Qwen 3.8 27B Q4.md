@@ -6,28 +6,18 @@ Ubatch set to 256 makes the model dumb !!
 | File                                                       | GB   | Result                                               |
 |------------------------------------------------------------| ---- |------------------------------------------------------|
 | Qwen3.8-27B-UD-IQ4_XS_unsloth.gguf                         | 13.2 | ✔️ 64k: 20-40 t/s ✔️ Q8 80k: 20-30 t/s              |
-| Swift-Qwen3.8-27b-i1-IQ4_XS-Smaller_ahmeddelkilami01.gguf  | 12.6 | ✔️   ❌Loop when ubatch is 512                      |
 | Qwen3.8-27B-IQ4_XS-3.84bpw_byteshape.gguf                  | 12.1 | ✔️ 64k: 25-45 t/s  Good PR                           |
 | Qwen3.8-27B-i1-IQ4_XS-GGUF-Smaller_jrell.gguf              | 12.6 | ✔️ 56k: 15-45 t/s Good                               |
 | Qwen3.8-27B-ZB4.00-MIN-v5-IQ4_XS_tooltd.gguf               | 12.7 | ✔️ 64k: ? t/s                                        |
 | Qwen3.8-27B-abliterated-UD-IQ4_XS_huihui.gguf              | 13.4 | ✔️ 64k: 15-40 t/s   Not good result in test. Slow.   |
 | Qwen3.8-27B-UD-IQ4_XS_peculiar.gguf                        | 13.2 | Not tested in Pi                                     |
 | Qwen3.8-27B-Abliterated-IQ4-MIX-MTP_finex666.gguf          | 13.2 | ✔️ 64k: 25-45 t/s . Loping ?  ❌ Miss update TODO.  |
-| Qwen3.8-27B-heretic-ara.i1-IQ4_XS_mradermacher.gguf        | 14.2 | ❌ Slow. Max 32K.                           |
-| Qwen3.8-27B-IQ4_XS_unsloth.gguf                            | 14.6 | ❌ Too slow. Unusable                       | 
-| Swift-1.5-Qwen3.8-27B-IQ4_XS_ukisai.gguf                   | 14.4 | ❌ Max 44K at Q4. Q8 ma 32k                 |
-| Qwen3.8-27B.i1-IQ4_KT-attn_qkv-IQ4_KS-MTP_chunter789.gguf  | 13.9 | ❌ attn_qkv- does not work                  |
-| Qwen3.8-27B-ASCII-Condensed-IQ4_XS-3.84bpw_troed.gguf      | 11.4 |      |
-| Swift-1.5-Qwen3.8-27B-MiniPlus-V3_isvalorum.gguf           | 13.1 | ❌ Too slow. Missed update TODO                       | 
-| Swift-1.5-Qwen3.8-27b.i1-IQ4_XS_mrradermacher.gguf         | 14.2 | ❌ Too big. Too slow.                                 |
-| Qwen3.8-27B-YMQ-M_zerodigest.gguf                          | 13.6 | ❌ Rubbish                                            |
+| Qwen3.8-27B-heretic-ara.i1-IQ4_XS_mradermacher.gguf        | 14.2 | ❌ Slow. Max 32K.                                    |
+| Qwen3.8-27B-IQ4_XS_unsloth.gguf                            | 14.6 | ❌ Too slow. Unusable                                | 
+| Qwen3.8-27B.i1-IQ4_KT-attn_qkv-IQ4_KS-MTP_chunter789.gguf  | 13.9 | ❌ attn_qkv- does not work                           |
+| Qwen3.8-27B-ASCII-Condensed-IQ4_XS-3.84bpw_troed.gguf      | 11.4 |                                                      |
+| Qwen3.8-27B-YMQ-M_zerodigest.gguf                          | 13.6 | ❌ Rubbish                                           |
 
-
-
-## ✔️ Swift i1-IQ4_XS (ahmeddelkilami01)
-Swift-Qwen3.8-27b-i1-IQ4_XS-Smaller_ahmeddelkilami01.gguf       12.6 GB
-https://huggingface.co/ahmedelkilani01/Swift-Qwen3.8-27B-i1-IQ4_XS-Smaller-GGUF
-Based on UkisAI's Swift-Qwen3.8-27B and tensor from jrell/Qwen3.8-27B-i1-IQ4_XS-GGUF-Smaller, 
 
 ## ✔️ IQ4_XS (byteshape)
 Qwen3.8-27B-IQ4_XS-3.84bpw_byteshape.gguf                       12.1 GB
@@ -66,20 +56,11 @@ Qwen3.8-27B-ASCII-Condensed-DFlash2-Q2_K_S-MIX_troed.gguf
 https://huggingface.co/troed/Qwen3.8-27B-ASCII-Condensed
 required DFlash file too   spec-type = draft-dflash
 
-## ❌ Swift-1.5 (isvalorum)   [DELETED]
-Swift-1.5-Qwen3.8-27B-MiniPlus-V3_isvalorum.gguf                 13.1 GB
-(renamed: Swift-1.5-Qwen3.8-27B-Uncensored-VAL-APEX-I-MiniPlus-V3_isvalorum.gguf)
-https://huggingface.co/IsValorum/Swift-1.5-Qwen3.8-27B-Uncensored-MTP-VAL-APEX-I-MiniPlus-V3-GGUF
-Missed update of TODO. Too slow.
 
 ## ❌ IQ4_KS (mradermacher)
 Qwen3.8-27B-heretic-ara.i1-IQ4_XS_mradermacher.gguf              14.2 GB
 https://huggingface.co/mradermacher/Qwen3.8-27B-heretic-ara-i1-GGUF
 Max 32 K
-
-## ❌ Swift 1.5 IQ4_XS (ukisai)  [DELETED]
-Swift-1.5-Qwen3.8-27B-IQ4_XS_ukisai.gguf                         14.4 GB
-Too big. max 32k
 
 ## ❌ IQ4_XS (Unsloth)
 Qwen3.8-27B-IQ4_XS_unsloth.gguf                                  14.60 GB
@@ -136,27 +117,6 @@ _test_model
 |  45 t/s |  64 k |   0 | 66/66 | 14.0 | 10.9/0.1  | q4_0 (q4_0) |    592 |  13s | 83% = DFlash 1/3 (---) N-gram 24/16/1 (---)  |  1024/512 | R: medium         |
 
 
-
-model=Swift-1.5-Qwen3.8-27B-MiniPlus-V3_isvalorum.gguf
-ctx_k=48
-gpu_layers=99
-cpu_moe=0
-quant=q8_0/q4_0
-spec=draft-mtp,ngram-simple
-draft_model=none
-predict_token=1/2
-ngram_values=24/24
-jinja=1
-batch=1024
-ubatch=256
-_test_model
-
-| Speed   | Ctx   | MoE | GPU   | VRAM | VRAM/RAM  | CH  (draft) | Tokens | Time | Speculative Prediction                       | Batch/Ub. | Note              |
-| ------- | ----- | --- | ----- | ---- | --------- | ----------- | ------ | ---- | -------------------------------------------- | --------- |------------------ |
-|  26 t/s |  48 k |   0 | 66/66 | 15.3 | 12.5/0.0  | q8_0 (q4_0) |   2048 |  78s | 64% = MTP 1/2 (74%) N-gram 24/24/1 (100%)    |  1024/256 |                   |
-|  26 t/s |  32 k |   0 | 66/66 | 14.9 | 12.5/0.0  | q8_0 (q4_0) |   1398 |  53s | 51% = MTP 1/4 (74%) N-gram 24/24/1 (100%)    |  1024/256 |                   |
-
-
 model=Qwen3.8-27B-IQ4_XS-3.84bpw_byteshape.gguf
 ctx_k=68
 gpu_layers=99
@@ -199,97 +159,6 @@ _test_model
 |  39 t/s |  64 k |   0 | 66/66 | 15.7 | 11.5/0.1  | q8_0 (q8_0) |    563 |  15s | 80% = MTP 1/6 (95%)                          |  1024/512 | R: medium         |
 
 |  18 t/s |  64 k |   0 | 66/66 | 14.1 | 11.4/0.0  | q8_0 (none) |    537 |  30s | --                                           |  1024/256 | R: medium         |
-
-
-model=Swift-Qwen3.8-27b-i1-IQ4_XS-Smaller_ahmeddelkilami01.gguf
-ctx_k=60
-gpu_layers=99
-cpu_moe=0
-quant=q8_0/q4_0
-spec=draft-mtp,ngram-simple
-draft_model=none
-predict_token=1/4
-ngram_values=16/16
-jinja=0
-batch=1024
-ubatch=256
-_test_model
-
-| Speed   | Ctx   | MoE | GPU   | VRAM | VRAM/RAM  | CH  (draft) | Tokens | Time | Speculative Prediction                       | Batch/Ub. | Note              |
-| ------- | ----- | --- | ----- | ---- | --------- | ----------- | ------ | ---- | -------------------------------------------- | --------- |------------------ |
-|  45 t/s |  56 k |   0 | 66/66 | 15.5 | 12.0/0.0  | q8_0 (q4_0) |    551 |  12s | 89% = MTP 1/5 (97%) N-gram 16/16/1 (100%)    |  1024/256 |                   |
-|  44 t/s |  60 k |   0 | 66/66 | 15.6 | 12.0/0.0  | q8_0 (q4_0) |    551 |  13s | 92% = MTP 1/4 (98%) N-gram 24/24/1 (---)     |  1024/256 |                   |
-|  38 t/s |  60 k |   0 | 66/66 | 15.6 | 12.0/0.0  | q8_0 (q4_0) |    551 |  14s | 82% = MTP 1/4 (98%) N-gram 16/16/1 (100%)    |  1024/256 |                   |
-|  33 t/s |  64 k |   0 | 66/66 | 15.7 | 12.0/0.0  | q8_0 (q4_0) |    551 |  17s | 82% = MTP 1/4 (98%) N-gram 16/16/1 (100%)    |  1024/256 |                   |
-|  18 t/s |  80 k |   0 | 66/66 | 15.7 | 12.0/0.0  | q8_0 (q4_0) |    551 |  31s | 82% = MTP 1/4 (98%) N-gram 16/16/1 (100%)    |  1024/256 |                   |
-
-
-| Speed   | Ctx   | MoE | GPU   | VRAM | VRAM/RAM  | CH  (draft) | Tokens | Time | Speculative Prediction                  | Batch/Ub. | Note              |
-| ------- | ----- | --- | ----- | ---- | --------- | ----------- | ------ | ---- | --------------------------------------- | --------- |------------------ |
-|  33 t/s |  68 k |   0 | 66/66 | 15.7 | 12.0/0.1  | q8_0 (q4_0) |    551 |  16s | MTP        min=1 max=3 p_min=0.20 (94%) |  1024/512 |                   |
-|  26 t/s |  68 k |   0 | 66/66 | 15.7 | 12.0/0.1  | q8_0 (q4_0) |    551 |  20s | MTP        min=1 max=2 p_min=0.20 (98%) |  1024/512 |                   |
-
-|  39 t/s |  64 k |   0 | 66/66 | 15.6 | 12.0/0.0  | q8_0 (q4_0) |    551 |  14s | MTP        min=1 max=3 p_min=0.20 (93%) |   768/256 |                   |
-|  39 t/s |  64 k |   0 | 66/66 | 15.7 | 12.0/0.1  | q8_0 (q4_0) |    551 |  14s | MTP        min=1 max=3 p_min=0.20 (94%) |  1024/512 |                   |
-|  37 t/s |  64 k |   0 | 66/66 | 15.7 | 12.0/0.0  | q8_0 (q4_0) |    551 |  15s | MTP        min=1 max=4 p_min=0.20 (92%) |   768/256 |                   |
-|  33 t/s |  64 k |   0 | 66/66 | 15.7 | 12.0/0.1  | q8_0 (q4_0) |    551 |  17s | MTP        min=1 max=3 p_min=0.20 (94%) |  2048/512 |                   |
-|  24 t/s |  64 k |   0 | 66/66 | 15.7 | 12.0/0.2  | q8_0 (q4_0) |    557 |  23s | MTP        min=1 max=3 p_min=0.20 (93%) | 1024/1024 |                   |
-
-
-|  34 t/s |  64 k |   0 | 66/66 | 15.7 | 12.0/0.1  | q8_0 (q8_0) |    551 |  16s | MTP        min=1 max=3 p_min=0.20 (95%) |  1024/512 |                   |
-
-|  40 t/s |  64 k |   0 | 66/66 | 15.7 | 12.0/0.1  | q8_0 (q4_0) |    551 |  14s | MTP        min=1 max=3 p_min=0.20 (94%) |  1024/512 |                   |
-|  36 t/s |  64 k |   0 | 66/66 | 15.7 | 12.0/0.1  | q8_0 (q4_0) |    551 |  15s | MTP        min=1 max=4 p_min=0.20 (92%) |  1024/512 |                   |
-
-|  41 t/s |  64 k |   0 | 66/66 | 14.9 | 12.0/0.1  | q4_0 (q4_0) |    546 |  14s | MTP        min=1 max=4 p_min=0.20 (84%) |  1024/512 |                   |
-
-|  43 t/s |  60 k |   0 | 66/66 | 15.7 | 12.0/0.1  | q8_0 (q4_0) |    551 |  13s | MTP        min=1 max=4 p_min=0.20 (92%) |  1024/512 |                   |
-|  32 t/s |  60 k |   0 | 66/66 | 15.7 | 12.0/0.2  | q8_0 (q4_0) |    557 |  17s | MTP        min=1 max=3 p_min=0.20 (93%) | 1024/1024 |                   |
-|  44 t/s |  56 k |   0 | 66/66 | 15.5 | 12.0/0.1  | q8_0 (q4_0) |    551 |  13s | MTP        min=1 max=4 p_min=0.20 (92%) |   768/512 |                   |
-
-
-model=Swift-1.5-Qwen3.8-27b.i1-IQ4_XS_mrradermacher.gguf
-ctx_k=48
-gpu_layers=64
-cpu_moe=0
-quant=q4_0/q4_0
-spec=draft-mtp
-draft_model=none
-predict_token=1/2
-jinja=1
-batch=1024
-ubatch=256
-_test_model
-
-| Speed   | Ctx   | MoE | GPU   | VRAM | VRAM/RAM  | CH  (draft) | Tokens | Time | Speculative Prediction                       | Batch/Ub. | Note              |
-| ------- | ----- | --- | ----- | ---- | --------- | ----------- | ------ | ---- | -------------------------------------------- | --------- |------------------ |
-|  12 t/s |  48 k |   0 | 64/66 | 15.3 | 13.2/0.1  | q4_0 (q4_0) |    570 |  48s | 98% = MTP 1/2 (99%)                          |  1024/256 |                   |
-
-
-
-model=Swift-1.5-Qwen3.8-27B-IQ4_XS_ukisai.gguf
-ctx_k=44
-gpu_layers=64
-cpu_moe=0
-quant=q4_0/q4_0
-spec=draft-mtp,ngram-simple
-draft_model=none
-predict_token=1/2
-ngram_values=16/16
-jinja=1
-batch=512
-ubatch=256
-_test_model
-
-| Speed   | Ctx   | MoE | GPU   | VRAM | VRAM/RAM  | CH  (draft) | Tokens | Time | Speculative Prediction                       | Batch/Ub. | Note              |
-| ------- | ----- | --- | ----- | ---- | --------- | ----------- | ------ | ---- | -------------------------------------------- | --------- |------------------ |
-|  15 t/s |  56 k |   0 | 66/66 | 15.7 | 13.8/0.0  | q4_0 (q4_0) |    554 |  37s | 87% = MTP 1/2 (98%) N-gram 16/16/1 (100%)    |  1024/256 |                   |
-
-|  30 t/s |  44 k |   0 | 66/66 | 15.7 | 13.8/0.0  | q4_0 (q4_0) |    554 |  19s | 87% = MTP 1/2 (98%) N-gram 16/16/1 (100%)    |   512/256 |                   |
-|  29 t/s |  32 k |   0 | 66/66 | 15.5 | 13.8/0.0  | q4_0 (q4_0) |    554 |  19s | 73% = MTP 1/3 (97%) N-gram 12/12/1 (100%)    |  1024/256 |                   |
-|  26 t/s |  32 k |   0 | 66/66 | 15.4 | 13.8/0.0  | q4_0 (q4_0) |    554 |  21s | 73% = MTP 1/2 (98%) N-gram 12/12/1 (100%)    |  1024/256 |                   |
-
-|  25 t/s |  16 k |   0 | 66/66 | 15.3 | 13.8/0.0  | q8_0 (q4_0) |    585 |  24s | 70% = MTP 1/2 (98%) N-gram 12/12/1 (100%)    |  1024/512 |                   |
 
 
 model=Qwen3.8-27B-ZB4.00-MIN-v5-IQ4_XS_tooltd.gguf
