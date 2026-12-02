@@ -182,7 +182,7 @@ llamacpp_run() {
     # 2. Query the endpoint with real-time speed monitoring
     local SPEED_THRESHOLD="5.0"  # minimum allowable tokens/sec threshold here
 
-    local response_log="$LOG_DIR/llama_api_response.log"
+    local response_log="$API_RESPONSE_LOG"
 
     # Run curl in the background so we can monitor logs simultaneously
     #echo "" > $SERVER_LOG
@@ -268,7 +268,7 @@ llamacpp_run() {
         map(select(.name != null)) |
         .')
 
-    local response_log_text="$LOG_DIR/llama_api_response.txt"
+    local response_log_text="$API_RESPONSE_TEXT"
     {
         echo ""
         echo "=== REASONING ==="

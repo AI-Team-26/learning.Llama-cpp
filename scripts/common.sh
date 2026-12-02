@@ -14,8 +14,10 @@ SERVER_PORT=8001
 ## Logs live in scripts/logs regardless of the caller's working directory
 SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOG_DIR="$SCRIPTS_DIR/logs"
-mkdir -p "$LOG_DIR"
+mkdir -p "$LOG_DIR" || return 1
 SERVER_LOG="$LOG_DIR/llama_server.log"
+API_RESPONSE_LOG="$LOG_DIR/llama_api_response.log"
+API_RESPONSE_TEXT="$LOG_DIR/llama_api_response.txt"
 
 ## How long to wait for llama-server to become ready before giving up
 SERVER_START_TIMEOUT_S="${SERVER_START_TIMEOUT_S:-180}"

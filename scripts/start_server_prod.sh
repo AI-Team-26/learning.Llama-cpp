@@ -193,9 +193,9 @@ start_server() {
 
     # Dynamically load variables
     # This loop reads every key from the YAML and creates a bash variable with that name
-    for key in $(yq ".models[\"$model_id\"] | keys | .[]" $models_config_file); do
+    for key in $(yq ".models[\"$model_id\"] | keys | .[]" "$models_config_file"); do
         # Get the value (yq outputs strings with quotes, we strip them)
-        val=$(yq ".models[\"$model_id\"].$key" $models_config_file)
+        val=$(yq ".models[\"$model_id\"].$key" "$models_config_file")
         
         print_value "$key" "$val"
 

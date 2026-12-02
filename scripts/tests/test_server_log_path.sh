@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that SERVER_LOG points inside scripts/logs with an absolute path,
+# Checks that all log paths point inside scripts/logs with an absolute path,
 # and that the source chain works, even when the scripts are sourced
 # from a different working directory.
 
@@ -17,13 +17,16 @@ else
     fail=1
 fi
 
-expected="$repo_dir/scripts/logs/llama_server.log"
-if [[ "$SERVER_LOG" == "$expected" ]]; then
-    echo "PASS SERVER_LOG is absolute under scripts/logs"
-else
-    echo "FAIL SERVER_LOG=[$SERVER_LOG] want [$expected]"
-    fail=1
-fi
+for name in SERVER_LOG API_RESPONSE_LOG API_RESPONSE_TEXT; do
+    path="${!name}"
+    case "$path" in
+        "$repo_dir/scripts/logs/"*)
+            echo "PASS $name is absolute under scripts/logs" ;;
+        *)
+            echo "FAIL $name=[$path] want a path under $repo_dir/scripts/logs/"
+            fail=1 ;;
+    esac
+done
 
 if [[ -d "$repo_dir/scripts/logs" ]]; then
     echo "PASS log folder exists"
