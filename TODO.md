@@ -26,6 +26,10 @@
 - Bug 26 | manage error for unknown architecture
   llama-server error in log: 0.03.226.185 E llama_model_load: error loading model: unknown model architecture: 'gigachat4'
 
+- Bug 28 | Config and test-data files are read from the working directory
+  `start_server_prod.sh` reads `models_config.yaml` and `test_models_common.sh` reads `test_code.fs` relative to CWD.
+  Resolve both against `SCRIPTS_DIR`, like the log paths.
+
 
 ### CI
 
