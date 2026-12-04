@@ -12,10 +12,6 @@
   scripts/test_models_common.sh:319 also drops the value: `printf 'error=Failed to extract .usage.completion_tokens n'` (no `%s`, literal `n` instead of `\n`).
   Use `printf 'error=%s\n' "$value"` everywhere.
 
-- Bug 16 | SERVER_LOG is a relative path (scripts/common.sh:13)
-  `logs/llama_server.log` only works when the script is launched from the repo root; check_arg_error / check_load_model_fail then read the wrong file.
-  Resolve it once against the script directory, so scripts work from any CWD.
-
 - Bug 17 | Startup timeout hardcoded in 3 wait loops
   `for i in {1..60}` + `sleep 3` in server_common.sh, start_server_prod.sh, test_models_common.sh, and the real error is inspected only at `i -eq 60`.
   Introduce a SERVER_START_TIMEOUT_S constant and inspect the last log error on every tick.
@@ -39,7 +35,7 @@
 - Bug 26 | manage error for unknown architecture
   llama-server error in log: 0.03.226.185 E llama_model_load: error loading model: unknown model architecture: 'gigachat4'
 
-- Bug 27 [IMPORTANT] | When there is an error teh Bash, Gitbash in Windows, shell hang up. 
+- Bug 27 [IMPORTANT] | When there is an error the Bash, Gitbash in Windows, shell hang up. 
   ❌ ERROR: Aborted_Low_Speed_Detected_3.52_ts 
   Does not accept any  input, no CTRL+C, no CTRL+D, ESC... nothing.
 

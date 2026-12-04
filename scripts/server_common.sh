@@ -86,8 +86,9 @@ start_server() {
     debug_function "start_server"
 
     local model_file="$1"
-    local ctx_k="$2"
-    local gpu_layers="$3"
+    #local pre=
+    local ctx_k="${2:?Missing parameter 2 ctx_k}"
+    local gpu_layers="${3:?missing paramter 3}"
     local cpu_moe="$4"
     local quant="$5"
     local spec="$6"

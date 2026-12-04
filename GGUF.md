@@ -13,3 +13,13 @@ llama-cli --model "$model"
 llama-gguf-dump "$model"
 
 ```
+
+
+## How to merge split files
+
+```
+file_name=
+
+llama-   merge $file_name
+
+```
