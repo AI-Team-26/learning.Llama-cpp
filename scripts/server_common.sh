@@ -71,6 +71,28 @@ get_current_model() {
 }
 
 
+# add_ple_arg <args-array> <value>
+# --ple (alias --shard) loads an extra GGUF file holding the per-layer embedding (PLE) tensors of the main model.
+# The value is a file name inside $GGUF_FOLDER, or a path that exists as given. "none" or empty adds nothing.
+add_ple_arg() {
+    local -n out_args="$1"
+    local ple="$2"
+
+    [[ -z "$ple" || "$ple" == "none" ]] && return 0
+
+    local ple_path="$ple"
+    [[ -f "$ple_path" ]] || ple_path="$GGUF_FOLDER/$ple"
+
+    if [[ ! -f "$ple_path" ]]; then
+        echo -e "‼️ PLE file '$ple' not found" >&2
+        return 1
+    fi
+
+    out_args+=(--ple "$ple_path")
+    print_value "PLE (extra GGUF shard)" "$ple"
+}
+
+
 # start_server 
 #   model: the model name
 #   ctx_k: context size (8 for 8k, 16 for 16k...) 
@@ -80,6 +102,7 @@ get_current_model() {
 #   spec: Speculative draft. 0=off, 1=on   or use "dflash", "simple", "mtp"
 #   draft_model: draft model
 #   predict_token: number of token to predict, min/max (5/10)
+#   ple: extra GGUF shard with the per-layer embeddings (optional, "none" = off)
 #   jinja: not used... (possibly required by some models)
 #   batch: batch and ubatch size
 start_server() {
@@ -98,6 +121,7 @@ start_server() {
     local jinja="${10}"
     local batch="${11}"
     local ubatch="${12}"
+    local ple="${13:-}"
         
     # stop running server
     stop_server >&2
@@ -376,6 +400,8 @@ start_server() {
         args+=(--spec-draft-model "$draft_model_path")
         print_value "Draft Model" "$draft_model"
     fi
+
+    add_ple_arg args "$ple" || return 1
 
     # clean log
     echo "" > $SERVER_LOG

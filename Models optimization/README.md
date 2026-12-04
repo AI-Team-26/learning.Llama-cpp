@@ -6,6 +6,7 @@ Script for test models:
 # need to set a default
 pre=none
 ngram_values=none
+ple=none
 
 source test_models_common.sh 
 
@@ -24,7 +25,8 @@ _test_model() {
         "$ngram_values" \
         "$jinja" \
         "$batch" \
-        "$ubatch"
+        "$ubatch" \
+        "$ple"
 
     if (( $? != 0 )); then
         echo "⛔ start_server failed (rc=$rc) — skipping the test call" >&2
@@ -45,6 +47,7 @@ quant=q8_0/q4_0
 spec=none / draft-mtp,ngram-simple 
 draft_model=none
 predict_token=0/0
+ple=none
 jinja=0
 batch=1024
 ubatch=512
