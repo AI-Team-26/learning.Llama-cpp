@@ -2,23 +2,13 @@
 
 ## Backlog
 
-
 - Feature 8 | Unify the llama-server call of test and prod calls
 
 ### Scripts robustness
 
-- Bug 15 | printf format-string bugs in the scripts
-  `printf "error=$arg_err\n"` (scripts/server_common.sh, scripts/test_models_common.sh) uses log text as the format string, so any `%` corrupts the message (`100% foo` -> `1000 foo`).
-  scripts/test_models_common.sh:319 also drops the value: `printf 'error=Failed to extract .usage.completion_tokens n'` (no `%s`, literal `n` instead of `\n`).
-  Use `printf 'error=%s\n' "$value"` everywhere.
-
-- Bug 17 | Startup timeout hardcoded in 3 wait loops
-  `for i in {1..60}` + `sleep 3` in server_common.sh, start_server_prod.sh, test_models_common.sh, and the real error is inspected only at `i -eq 60`.
-  Introduce a SERVER_START_TIMEOUT_S constant and inspect the last log error on every tick.
-
 - Bug 18 | curl health poll has no timeout
   A server that accepts the connection but hangs blocks the wait loop past the 180 s budget.
-  Add `--max-time 2 --connect-timeout 1`.
+  Add `--max-time 2 --connect-timeout 1` in `is_server_healthy()` (scripts/server_common.sh).
 
 - Bug 19 | start_server() reads `$1` but validates the global `$model`
   scripts/server_common.sh:81 reads `local model_file="$1"` and line 96 validates the global `$model`; it works only because every caller happens to set that global. Align the parameter handling.
@@ -35,14 +25,13 @@
 - Bug 26 | manage error for unknown architecture
   llama-server error in log: 0.03.226.185 E llama_model_load: error loading model: unknown model architecture: 'gigachat4'
 
-- Bug 27 [IMPORTANT] | When there is an error the Bash, Gitbash in Windows, shell hang up. 
-  ❌ ERROR: Aborted_Low_Speed_Detected_3.52_ts 
-  Does not accept any  input, no CTRL+C, no CTRL+D, ESC... nothing.
+- Feature 27 - Add the --ple argument to the llama-server call
+  _test_model should use it too (optional like ngram_values)
 
 ### CI
 
 - Feature 16 | CI job for the shell scripts (extends Feature 13)
-  Linux job running shellcheck + `bash -n` + scripts/tests/*.sh, with `paths:` filters so the C# build only runs for `LlamaServer UI/**` and this job only for `scripts/**`.
+  Linux job running shellcheck + `bash -n` + scripts/tests/\*.sh, with `paths:` filters so the C# build only runs for `LlamaServer UI/**` and this job only for `scripts/**`.
 
 - Feature 17 | Contract test C# ArgBuilder vs start_server_prod.sh (extends Feature 8)
   Add a `--dry-run` that echoes the built args, then assert it matches ArgBuilder output, so the two implementations cannot drift.
@@ -72,17 +61,11 @@
 
 ## Done
 
+- [fix/35_bug17_startup_timeout] Bug 17 — single `wait_for_server_ready()` with `SERVER_START_TIMEOUT_S`, log inspected on every tick
+- [fix/36_bug15_printf_format] Bug 15 — printf format-string bugs: missing `\n`, dropped value in test_models_common.sh, %-unsafe debug.sh print
 - [feat/25_1_update_llamacpp_extraction] Feature 25.1 — extract the downloaded llama.cpp and cudart zips into their own folders
 - [feat/25_2_update_llamacpp_copy_dll] Feature 25.2 — copy cudart DLLs into the llama.cpp folder, then remove the cudart folder and archives
 - [feat/25_3_update_llamacpp_copy_destination] Feature 25.3 — copy the prepared versioned llama.cpp build folder into the destination folder passed as an argument
 - [feat/25_4_update_llamacpp_env_var] Feature 25.4 — set/replace the LLAMACPP env var with the new installed build folder
 - [fix/34_bug14_upd_llamacpp_scrape_fallback] Bug 14 — UpdateLlamaCpp.py: drop GITHUB_TOKEN, CUDA_VERSION="12" const, no-API fallback scrapes real asset names
 - [feat/06_sharpyaml] Feature 6 — Llama Server UI: replace YamlDotNet with SharpYaml (SnakeCaseLower naming)
-
-- [feat/13_shellcheck] Feature 13 — Add bash syntax check (shellcheck) in CI workflow for shell scripts
-- **[feat/12_shell_title_change]** Feature 12 — change the shell title when a local model is launched
-- **[feat/02_llama_server_ui]** Llama Server UI program initial structure
-- **[feat/07_get_prediction_info_dflash]** Feature 7 — get_prediction_info, dflash extraction
-- **[feat/07_1_compact_pred_info]** Feature 7.1 — print spec prediction info compactly in test_call output
-- **[feat/07_2_dflash_accepted_rate]** Feature 7.2 — extract per-type accepted speculative rate from server log statistics
-- **[feat/10_manage_server_start_failure]** Feature 10 — capture and display specific model-loading error messages from server log

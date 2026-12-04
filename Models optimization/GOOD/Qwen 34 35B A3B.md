@@ -10,7 +10,7 @@
 ```bash
 
 model=Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
-pre=aaa
+pre=Qwen4-35B-A3B-engram-IQ4_NL.gguf
 ctx_k=64
 gpu_layers=99
 cpu_moe=0
