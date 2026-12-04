@@ -19,7 +19,7 @@ spec=none
 draft_model=none
 predict_token=1/2
 ngam_values=16/16
-jinja=0
+jinja=chat_template.jinja
 batch=1024
 ubatch=512
 _test_model
