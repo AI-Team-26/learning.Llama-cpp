@@ -4,6 +4,9 @@
 
 - Feature 8 | Unify the llama-server call of test and prod calls
 
+- Feature 27 - Add the --ple argument to the llama-server call
+  _test_model should use it too (optional like ngram_values)
+
 ### Scripts robustness
 
 - Bug 18 | curl health poll has no timeout
@@ -24,9 +27,6 @@
 
 - Bug 26 | manage error for unknown architecture
   llama-server error in log: 0.03.226.185 E llama_model_load: error loading model: unknown model architecture: 'gigachat4'
-
-- Feature 27 - Add the --ple argument to the llama-server call
-  _test_model should use it too (optional like ngram_values)
 
 ### CI
 
