@@ -60,6 +60,7 @@
 
 ## Done
 
+- [feat/40_feature28_jinja_template_file] Feature 28 — `jinja` also accepts a chat template file inside `$GGUF_FOLDER` (`--chat-template-file`)
 - [feat/39_feature27_ple_arg] Feature 27 — `--ple` (extra GGUF shard) supported in the prod and test server calls
 - [fix/35_bug17_startup_timeout] Bug 17 — single `wait_for_server_ready()` with `SERVER_START_TIMEOUT_S`, log inspected on every tick
 - [fix/36_bug15_printf_format] Bug 15 — printf format-string bugs: missing `\n`, dropped value in test_models_common.sh, %-unsafe debug.sh print

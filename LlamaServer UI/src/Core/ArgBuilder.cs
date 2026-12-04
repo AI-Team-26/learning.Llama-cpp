@@ -134,8 +134,21 @@ public static class ServerArgs
             args.Add(Path.Combine(ggufFolder, modelConfig.DraftModel));
         }
 
-        if (modelConfig.Jinja == 1)
+        // jinja: empty or "0" leaves the engine off, "1" enables it, any other value is a
+        // chat template file inside the GGUF folder used by the engine.
+        var jinja = modelConfig.Jinja;
+        if (!string.IsNullOrEmpty(jinja) && jinja != "0")
+        {
             args.Add("--jinja");
+            if (jinja != "1")
+            {
+                var templatePath = File.Exists(jinja) ? jinja : Path.Combine(ggufFolder, jinja);
+                if (!File.Exists(templatePath))
+                    throw new ArgBuildException($"Chat template file \"{jinja}\" not found");
+                args.Add("--chat-template-file");
+                args.Add(templatePath);
+            }
+        }
 
         if (modelConfig.QwenReasoningEffortMedium == 1)
             args.AddRange(new[] { "--chat-template-kwargs", "{\"reasoning_effort\":\"medium\"}" });

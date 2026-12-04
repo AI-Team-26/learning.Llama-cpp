@@ -350,9 +350,9 @@ start_server() {
         print_value "Draft Model" "$draft_model"
     fi
 
-    add_ple_arg args "${ple:-}" || { set_title "🦙 🔴 error $model_id"; return 1; }
+    add_file_arg args --ple "${ple:-}" "PLE (extra GGUF shard)" || { set_title "🦙 🔴 error $model_id"; return 1; }
 
-    [[ "$jinja" == "1" ]] && args+=(--jinja) #|| args+=(--no-jinja)
+    add_jinja_arg args "${jinja:-}" || { set_title "🦙 🔴 error $model_id"; return 1; }
 
     [[ "$QWEN_REASONING_EFFORT_MEDIUM" == "1" ]] && args+=(--chat-template-kwargs '{"reasoning_effort":"medium"}')
 

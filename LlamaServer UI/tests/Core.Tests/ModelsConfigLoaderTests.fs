@@ -76,3 +76,19 @@ models:
     member _.``Invalid yaml throws InvalidOperationException``() =
         let path = writeFile "bad.yaml" "models:\n  broken: [unclosed\n"
         Assert.Throws<InvalidOperationException>(System.Action (fun _ -> ModelsConfigLoader.Load(path) |> ignore)) |> ignore
+
+    [<Test>]
+    member _.``Jinja accepts a flag and a template file name``() =
+        let yaml = """
+models:
+  flag:
+    file: f.gguf
+    jinja: 1
+  template:
+    file: t.gguf
+    jinja: qwen3.8.jinja
+"""
+        let path = writeFile "jinja.yaml" yaml
+        let models = ModelsConfigLoader.Load(path)
+        test <@ models.["flag"].Jinja = "1" @>
+        test <@ models.["template"].Jinja = "qwen3.8.jinja" @>
