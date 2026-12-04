@@ -4,9 +4,6 @@
 
 - Feature 8 | Unify the llama-server call of test and prod calls
 
-- Feature 27 - Add the --ple argument to the llama-server call
-  _test_model should use it too (optional like ngram_values)
-
 ### Scripts robustness
 
 - Bug 18 | curl health poll has no timeout
@@ -61,6 +58,7 @@
 
 ## Done
 
+- [feat/39_feature27_ple_arg] Feature 27 — `--ple` (extra GGUF shard) supported in the prod and test server calls
 - [fix/35_bug17_startup_timeout] Bug 17 — single `wait_for_server_ready()` with `SERVER_START_TIMEOUT_S`, log inspected on every tick
 - [fix/36_bug15_printf_format] Bug 15 — printf format-string bugs: missing `\n`, dropped value in test_models_common.sh, %-unsafe debug.sh print
 - [feat/25_1_update_llamacpp_extraction] Feature 25.1 — extract the downloaded llama.cpp and cudart zips into their own folders

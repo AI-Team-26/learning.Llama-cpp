@@ -350,6 +350,8 @@ start_server() {
         print_value "Draft Model" "$draft_model"
     fi
 
+    add_ple_arg args "${ple:-}" || { set_title "🦙 🔴 error $model_id"; return 1; }
+
     [[ "$jinja" == "1" ]] && args+=(--jinja)
 
     [[ "$QWEN_REASONING_EFFORT_MEDIUM" == "1" ]] && args+=(--chat-template-kwargs '{"reasoning_effort":"medium"}')
