@@ -37,6 +37,7 @@ LIQUID_DRAFT_P_MIN=0.2
 LIQUID_REPEAT_PENALTY=1.05
 
 QWEN_REASONING_EFFORT_MEDIUM=1
+#QWEN_REASONING_EFFORT_HIGH=1
 
 is_server_started() {
     local PROCESS_NAME="llama-server"   # Define the exact name of the executable to look for
@@ -260,7 +261,7 @@ start_server() {
         --reasoning-budget-message "... Considering the limited time by the user, I have to give the solution based on the thinking directly now."
     )
 
-    [[ "$jinja" == "1" ]] && args+=(--jinja)
+    [[ "$jinja" == "1" ]] && args+=(--jinja) #|| args+=(--no-jinja)
 
     # set specific model values
     [[ "$QWEN_REASONING_EFFORT_MEDIUM" == "1" ]] && args+=(--chat-template-kwargs '{"reasoning_effort":"medium"}')

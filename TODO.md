@@ -56,6 +56,8 @@
 - Feature 24 | Test structured output (GBNF grammar / json_schema)
   Tool support is detected but constrained decoding is untested; needed for reliable tool calls and JSON answers.
 
+- Feature 28 - Add the jinja=<chat_remplate.jinja> using existing jinja parameter, so that llama-server is using the template file
+
 ## Done
 
 - [feat/39_feature27_ple_arg] Feature 27 — `--ple` (extra GGUF shard) supported in the prod and test server calls

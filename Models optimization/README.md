@@ -3,8 +3,8 @@
 Script for test models:  
 ```bash
 
-# need to set a default
-pre=none
+# defaults
+
 ngram_values=none
 ple=none
 
@@ -14,7 +14,6 @@ _test_model() {
 
     start_server \
         "$model" \
-        #"$pre"
         "$ctx_k" \
         "$gpu_layers" \
         "$cpu_moe" \
