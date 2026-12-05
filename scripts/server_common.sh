@@ -37,7 +37,7 @@ LIQUID_DRAFT_P_MIN=0.2
 LIQUID_REPEAT_PENALTY=1.05
 
 QWEN38_REASONING_EFFORT=medium
-REASONING_EFFORT=high
+REASONING_EFFORT=medium
 
 is_server_started() {
     local PROCESS_NAME="llama-server"   # Define the exact name of the executable to look for

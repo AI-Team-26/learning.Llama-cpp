@@ -11,14 +11,14 @@
 
 model=Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
 ple=Qwen4-35B-A3B-engram-IQ4_NL.gguf
-ctx_k=96
+ctx_k=128
 gpu_layers=99
 cpu_moe=0
 quant=q4_0
 spec=ngram-simple
 draft_model=none
 predict_token=1/2
-ngram_values=32/48
+ngram_values=32/32
 jinja=chat_template.jinja
 batch=2048
 ubatch=512
