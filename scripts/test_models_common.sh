@@ -96,7 +96,7 @@ print_test_call() {
 
     local note=""
 
-    [[ "$QWEN_REASONING_EFFORT_MEDIUM" == "1" && "$model" == Qwen3.8* ]] && note="R: medium"
+    [[ "${QWEN_REASONING_EFFORT_MEDIUM:-}" == "1" && "${model:-}" == Qwen3.8* ]] && note="R: medium"
 
     #[[ "$K_Q8_CACHE" == "1" ]] && note+=" K:q8_0"
     
