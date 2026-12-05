@@ -2,40 +2,11 @@
 
 ## Backlog
 
-- Feature 8 | Unify the llama-server call of test and prod calls
-  ```
-   Unify llama-server arg building between server_common.sh:start_server() and start_server_prod.sh:start_server().
-
-   CONTEXT:
-   - Two complete duplicate implementations exist. start_server_prod.sh has its own TODO comment confirming this.
-   - Duplicated: base flags (~20), model sampling block (Swift/LFM/general), speculative handling, cache-type extraction, cache-reuse logic, launch command.
-   - _test_model() in Models optimization/*.md calls start_server with 10 positional args ($model $ctx_k $gpu_layers $cpu_moe $spec $draft_model $predict_token $jinja $batch $ubatch) but current signature
- expects quant at $5 — this is Bug 19, fix together.
-
-   PLAN:
-   - [ ] Fix start_server() param alignment so positional args match _test_model callers (partial Bug 19)
-   - [ ] Extract helpers: build_base_args(), apply_model_sampling(), apply_speculative_args(), extract_cache_types()
-   - [ ] Refactor start_server() to use helpers; keep positional interface for backward compat
-   - [ ] Slim start_server_prod.sh: load YAML → set vars → delegate to unified start_server; delete duplicate args block
-   - [ ] Verify test_models_common.sh print_test_call still works
-
-   NOTES:
-   - Primary files: scripts/server_common.sh, scripts/start_server_prod.sh
-   - Other script files may also need updates if shared interfaces change (e.g. common.sh, test_models_common.sh)
-   - Keep Small Steps Protocol: max 10 files / 500 lines per commit
-   - Net line reduction expected via deduplication
-   - No behavior change for prod menu/select flow
-   - models_config.yaml keys map directly to variables used by start_server
-  ``` 
-
 ### Scripts robustness
 
 - Bug 18 | curl health poll has no timeout
   A server that accepts the connection but hangs blocks the wait loop past the 180 s budget.
   Add `--max-time 2 --connect-timeout 1` in `is_server_healthy()` (scripts/server_common.sh).
-
-- Bug 19 | start_server() reads `$1` but validates the global `$model`
-  scripts/server_common.sh:81 reads `local model_file="$1"` and line 96 validates the global `$model`; it works only because every caller happens to set that global. Align the parameter handling.
 
 - Feature 15 | Fail fast on any fatal startup exit (generalizes the Bug 1 fix)
   The Bug 1 fix detects one log pattern; port already in use, missing DLL, CUDA init failure or a bad draft model still wait 180 s.
@@ -88,6 +59,7 @@
 
 ## Done
 
+- [feat/43_feature8_unify_server_call] Feature 8 + Bug 19 — one `start_server()` for test and prod paths: helpers (`build_base_args`, `apply_model_sampling`, `apply_speculative_args`, `extract_cache_types`) replace duplicated flag building; prod loads YAML then delegates; `$1` (model file) is validated instead of the global `$model`
 - [fix/42_bug30_shell_crash] Bug 30 — a failed server start no longer closes the user's shell (no errexit leak, no `exit` in sourced functions)
 - [fix/41_bug26_unknown_architecture] Bug 26 — detect "unknown model architecture" errors and fail fast instead of waiting for timeout
 - [feat/40_feature28_jinja_template_file] Feature 28 — `jinja` also accepts a chat template file inside `$GGUF_FOLDER` (`--chat-template-file`)

@@ -121,350 +121,316 @@ add_jinja_arg() {
 }
 
 
-# start_server 
-#   model: the model name
-#   ctx_k: context size (8 for 8k, 16 for 16k...) 
-#   gpu_layers: max. number of layers to store in VRAM, either an exact number, 'auto', or 'all'
-#   cpu_moe: expert layer to offload to the CPU, the lower the better (ignored for non-MOE models) 
-#   quant: quantization of main model and draft model (optional) (examples: "q8_0", "q8_0/q4_0", "q4_0/q5_1") 
-#   spec: Speculative draft. 0=off, 1=on   or use "dflash", "simple", "mtp"
-#   draft_model: draft model
-#   predict_token: number of token to predict, min/max (5/10)
-#   ple: extra GGUF shard with the per-layer embeddings (optional, "none" = off)
-#   jinja: 0/1 to (dis)able the jinja template engine, or a chat template file inside $GGUF_FOLDER
-#   batch: batch and ubatch size
-start_server() {
-    debug_function "start_server"
+## Echo "<main-cache> <draft-cache>" extracted from a quant string like "q8_0/q4_0".
+# Without "/", both caches use the main type.
+extract_cache_types() {
+    local quant="$1"
+    local main="${quant%%/*}"
+    local draft="$main"
+    [[ "$quant" == */* ]] && draft="${quant#*/}"
+    echo "$main $draft"
+}
 
-    local model_file="$1"
-    #local pre=
-    local ctx_k="${2:?Missing parameter 2 ctx_k}"
-    local gpu_layers="${3:?missing paramter 3}"
-    local cpu_moe="$4"
-    local quant="$5"
-    local spec="$6"
-    local draft_model="$7"
-    local predict_token="$8"
-    local ngram_values="$9"
-    local jinja="${10}"
-    local batch="${11}"
-    local ubatch="${12}"
-    local ple="${13:-}"
-        
+
+## Append the llama-server flags shared by every call to <args-array>.
+build_base_args() {
+    debug_function "build_base_args"
+    # shellcheck disable=SC2178  # nameref false positive: out_args is an array passed by reference
+    local -n out_args="$1"
+
+    out_args+=(
+        --host 127.0.0.1
+        --port "$SERVER_PORT"
+        --cors-origins "http://host.docker.internal:8001"
+        --seed "1"
+        --parallel "$PARALLEL"
+        --prio 3
+        --flash-attn on
+        --kv-unified
+        --load-mode mmap
+        --fit off
+        --no-mmproj
+        --agent
+        --repeat-last-n 512
+        # EXPERIMENTAL for 80k of Qwen3.8 27B
+        #--ctx-checkpoints 4 --checkpoint-min-step 16384
+        #--ctx-checkpoints 2 --checkpoint-min-step 8192
+        #--ctx-checkpoints 16 --checkpoint-min-step 256
+        #--ctx-checkpoints 8 --checkpoint-min-step 2048
+        --ctx-checkpoints 4 --checkpoint-min-step 4096
+        # trick to prevent memory accumulation and OOM crashes on Qwen Q4 and similar:
+        #--ctx-checkpoints 2 --checkpoint-min-step 2048
+        #--hip-fa-force-vec on
+        #--defrag-thold 0.1
+        #--cache-ram 16384   # RAM freed up for bigger context
+        #--metrics
+        #--perf
+        # Order is important! (By putting temperature last, min_p cuts out garbage tokens first.)
+        --samplers "penalties;dry;top_k;top_p;min_p;temperature"
+        # !!! Catastrophic for models that correct themselves (Gemma-4, Qwen 3.6): they cannot write "26" !!!
+        #--dry-multiplier 0.8 --dry-base 1.75 --dry-allowed-length 4 --dry-penalty-last-n -1
+        # Relax DRY so it doesn't break code syntax/paths:
+        #--dry-multiplier 0.5 --dry-base 1.75 --dry-allowed-length 12 --dry-penalty-last-n -1
+        #--context-shift   # not supported by Qwen3.8 27B
+        --reasoning-preserve
+        --reasoning on
+        --reasoning-effort "$REASONING_EFFORT"
+        --reasoning-budget 4096
+        --reasoning-budget-message "... Considering the limited time by the user, I have to give the solution based on the thinking directly now."
+        # default is 3, we need level 4 to print out the GPU layers
+        --log-verbosity 4
+    )
+}
+
+
+## Append sampling values chosen by model family to <args-array>.
+# $2 is matched against "*Swift*" / "*LFM*"; anything else gets the general values.
+apply_model_sampling() {
+    debug_function "apply_model_sampling"
+    # shellcheck disable=SC2178  # nameref false positive: out_args is an array passed by reference
+    local -n out_args="$1"
+    local name_to_match="$2"
+
+    if [[ "$name_to_match" == *Swift* ]]; then
+        debug "Apply SWIFT models values"
+        out_args+=(--temperature "$SWIFT_TEMPERATURE")
+        out_args+=(--top-k "$SWIFT_TOP_K")
+        out_args+=(--top-p "$SWIFT_TOP_P")
+        out_args+=(--min-p "$SWIFT_MIN_P")
+        out_args+=(--spec-draft-p-min "$SWIFT_DRAFT_P_MIN")
+        out_args+=(--repeat-penalty "$SWIFT_REPEAT_PENALTY")
+    elif [[ "$name_to_match" == *LFM* ]]; then
+        debug "Apply Liquid models values"
+        out_args+=(--temperature "$LIQUID_TEMPERATURE")
+        out_args+=(--top-k "$LIQUID_TOP_K")
+        out_args+=(--top-p "$LIQUID_TOP_P")
+        out_args+=(--min-p "$LIQUID_MIN_P")
+        out_args+=(--spec-draft-p-min "$LIQUID_DRAFT_P_MIN")
+        out_args+=(--repeat-penalty "$LIQUID_REPEAT_PENALTY")
+    else
+        debug "Apply general models values"
+        out_args+=(--temperature "$TEMPERATURE")
+        out_args+=(--top-k "$TOP_K")
+        out_args+=(--top-p "$TOP_P")
+        out_args+=(--min-p "$MIN_P")
+        out_args+=(--spec-draft-p-min "$DRAFT_P_MIN")
+        out_args+=(--repeat-penalty "$REPEAT_PENALTY")
+    fi
+
+    # Qwen3.8 reasoning effort forwarded through the chat template
+    [[ -n "$QWEN38_REASONING_EFFORT" ]] && out_args+=(--chat-template-kwargs "{\"reasoning_effort\": \"$QWEN38_REASONING_EFFORT\"}")
+}
+
+
+## Append speculative-decoding flags to <args-array> and validate their inputs.
+# spec:          "none"/"0"/empty = off; otherwise an implementation list like "draft-mtp,ngram-simple"
+# predict_token: "min/max", used by draft-based implementations and as ngram fallback
+# ngram_values:  "size_n/size_m[/min_hits]" for ngram-simple; empty falls back to predict_token
+# draft_model:   external draft file inside $GGUF_FOLDER ("none"/empty = off)
+apply_speculative_args() {
+    debug_function "apply_speculative_args"
+    # shellcheck disable=SC2178  # nameref false positive: out_args is an array passed by reference
+    local -n out_args="$1"
+    local spec="$2"
+    local predict_token="$3"
+    local ngram_values="$4"
+    local draft_model="$5"
+
+    if [[ -z "$spec" || "$spec" == "none" || "$spec" == "0" ]]; then
+        return 0
+    fi
+    out_args+=(--spec-type "$spec")
+
+    # Draft-based implementations take their token range from predict_token ("min/max").
+    local pred_min
+    local pred_max
+    if [[ "$spec" == *draft-simple* || "$spec" == *draft-mtp* || "$spec" == *draft-dflash* ]]; then
+        IFS='/' read -r pred_min pred_max <<< "$predict_token"
+        if [[ -z "$pred_min" || -z "$pred_max" ]]; then
+            echo "‼️ apply_speculative_args was called with a predict_token that does not follow the format 'min/max'" >&2
+            return 1
+        fi
+    fi
+
+    if [[ "$spec" == *draft-simple* ]]; then
+        out_args+=(--spec-draft-n-min "$pred_min")
+        out_args+=(--spec-draft-n-max "$pred_max")
+        print_value "Speculative type" "draft-simple (min: $pred_min, max: $pred_max)"
+    fi
+
+    if [[ "$spec" == *draft-mtp* ]]; then
+        out_args+=(--spec-draft-n-min "$pred_min")
+        out_args+=(--spec-draft-n-max "$pred_max")
+        print_value "Speculative type" "draft-mtp (min: $pred_min, max: $pred_max)"
+    fi
+
+    # accept 32/24 and also 16/16/1
+    if [[ "$spec" == *ngram-simple* ]]; then
+        local size_n size_m min_hits
+        local -a ngram_array
+        if [[ -n "$ngram_values" ]]; then
+            IFS='/' read -ra ngram_array <<< "$ngram_values"
+            case ${#ngram_array[@]} in
+                3)
+                    size_n="${ngram_array[0]}"
+                    size_m="${ngram_array[1]}"
+                    min_hits="${ngram_array[2]}"
+                    ;;
+                2)
+                    size_n="${ngram_array[0]}"
+                    size_m="${ngram_array[1]}"
+                    min_hits=1  # default if not provided
+                    ;;
+                *)
+                    echo "❌ apply_speculative_args was called with ngram_values that does not follow the format 'n/m' or 'n/m/min_hits'" >&2
+                    return 1
+                    ;;
+            esac
+        else
+            # Fallback to generic predict_tokens argument
+            IFS='/' read -r size_n size_m <<< "$predict_token"
+            if [[ -z "$size_n" || -z "$size_m" ]]; then
+                echo "‼️ apply_speculative_args was called with a predict_token that does not follow the format 'min/max'" >&2
+                return 1
+            fi
+            min_hits=1
+        fi
+
+        out_args+=(--spec-ngram-simple-size-n "$size_n")
+        out_args+=(--spec-ngram-simple-size-m "$size_m")
+        out_args+=(--spec-ngram-simple-min-hits "$min_hits")
+        print_value "Speculative type" "ngram-simple (size_N: $size_n, size_M: $size_m, min_hits: $min_hits)"
+    fi
+
+    if [[ "$spec" == *draft-dflash* ]]; then
+        if [[ -z "$draft_model" || "$draft_model" == "none" ]]; then
+            echo -e "‼️ draft_model has to be set with Speculative type DFlash" >&2
+            return 1
+        fi
+        out_args+=(--spec-draft-n-min "$pred_min")
+        out_args+=(--spec-draft-n-max "$pred_max")
+        print_value "Speculative type" "draft-dflash (min: $pred_min, max: $pred_max)"
+    fi
+
+    if [[ "$spec" == *ngram-mod* ]]; then
+        # EXPERIMENTAL: ngram-mod
+        out_args+=(--spec-ngram-mod-n-match 24)
+        out_args+=(--spec-ngram-mod-n-min 8)
+        out_args+=(--spec-ngram-mod-n-max 32)
+    fi
+
+    # External draft model
+    if [[ -n "$draft_model" && "$draft_model" != "none" ]]; then
+        local draft_model_path="$GGUF_FOLDER/$draft_model"
+        if [[ ! -f "$draft_model_path" ]]; then
+            echo -e "‼️ Draft model '$draft_model' file not found" >&2
+            return 1
+        fi
+        out_args+=(--spec-draft-model "$draft_model_path")
+        print_value "Draft Model" "$draft_model"
+    fi
+}
+
+
+## Start llama-server detached and wait until it answers /health.
+# Positional arguments (the order used by _test_model callers in Models optimization/*.md):
+#   $1 model_file  $2 ctx_k  $3 gpu_layers  $4 cpu_moe  $5 spec
+#   $6 draft_model  $7 predict_token  $8 jinja  $9 batch  $10 ubatch  $11 ple (optional)
+# Globals read here: quant (KV cache types, default q8_0), ngram_values, alias, cache_reuse (default 0).
+# Test scripts call start_server; it just forwards to start_server_unified.
+# The prod script defines its own start_server (a model menu) and calls
+# start_server_unified directly.
+start_server() { start_server_unified "$@"; }
+
+start_server_unified() {
+    debug_function "start_server_unified"
+
+    local model_file="${1:-}"
+    local ctx_k="${2:-}"
+    local gpu_layers="${3:-}"
+    local cpu_moe="${4:-}"
+    local spec="${5:-}"
+    local draft_model="${6:-}"
+    local predict_token="${7:-}"
+    local jinja="${8:-}"
+    local batch="${9:-}"
+    local ubatch="${10:-}"
+    local ple="${11:-}"
+
+    if [[ -z "$model_file" || -z "$ctx_k" || -z "$gpu_layers" || -z "$spec" ]]; then
+        echo "‼️ start_server_unified needs at least: model_file ctx_k gpu_layers cpu_moe spec" >&2
+        return 1
+    fi
+
     # stop running server
     stop_server >&2
 
-    if [ -z "$model" ]; then
-        echo "‼️ start_server was called with empty model" >&2
-        return 1
-    fi
-
-    if [ -z "$ctx_k" ]; then
-        echo "‼️ start_server was called with empty ctx_k" >&2
-        return 1
-    fi
-
-    if [ -z "$gpu_layers" ]; then
-        echo "‼️ start_server was called with empty gpu_layers" >&2
-        return 1
-    fi
-
-    if [ -z "$quant" ]; then
-        echo "‼️ start_server was called with empty quant" >&2
-        return 1
-    fi
-
-    if [ -z "$spec" ]; then
-        echo "‼️ start_server was called with empty spec" >&2
-        return 1
-    fi
-
     echo >&2
     echo "=========================================================" >&2
-    echo "START SERVER "
-    echo "MODEL:   ${yellow}$model${reset}" >&2
-    echo "CONTEXT: ${yellow}$ctx_k k${reset}" >&2
+    echo "START SERVER " >&2
+    echo "MODEL:   ${yellow}${model_file}${reset}" >&2
+    echo "CONTEXT: ${yellow}${ctx_k} k${reset}" >&2
     echo "=========================================================" >&2
-    
-    local model_path="$GGUF_FOLDER/$model_file"
 
-    if [ ! -f "$model_path" ]; then
+    local model_path="$GGUF_FOLDER/$model_file"
+    if [[ ! -f "$model_path" ]]; then
         echo "‼️ File not found: \"$model_path\"" >&2
         return 1
     fi
-
-    local context=$((ctx_k * 1024))
-
-    # estrapolate Quantization parameters
-    local cache_type_kv="${quant%%/*}"  # everyhing before the "/"
-    local cache_type_draft_kv=$cache_type_kv  # same cache type as default
-    [[ "$quant" == */* ]] && cache_type_draft_kv="${quant#*/}"
-
-    #local cache_kv=$(set_cache_for_model "$model")
-    local cache_type_k=$cache_type_kv
-    local cache_type_v=$cache_type_kv
-    local cache_type_draft_k=$cache_type_draft_kv
-    local cache_type_draft_v=$cache_type_draft_kv
 
     # A good rule: batch-size = 2x your ubatch-size.
     if [[ "$ubatch" == "auto" || "$ubatch" == "0" || "$ubatch" == "-1" ]]; then
         ubatch=$((batch / 2))
     fi
 
-    #--defrag-thold 0.1
-    #--draft-min 1             # min tokens to draft before verifying
-    #--draft-p-min 0.6 \       # stop drafting if token probability drops below this   (default: 0.75)
+    local args=()
+    build_base_args args
 
-    #local cache_reuse=256     # reuse KV cache chunks across requests (big win for similar prompts)
-    local cache_reuse=0        # 0 to have clean benchmark
+    local cache_type_kv
+    local cache_type_draft_kv
+    read -r cache_type_kv cache_type_draft_kv <<< "$(extract_cache_types "${quant:-q8_0}")"
 
-    local args=(
-        --host 127.0.0.1 \
-        --port "$SERVER_PORT" \
-        --cors-origins "http://host.docker.internal:8001" \
-        --seed "1" \
-        --model "$model_path" \
-        #--alias 'unsloth/Qwen3.6-27B-MTP-GGUF'
-        --ctx-size "$context" \
-        --parallel "$PARALLEL" \
-        --prio 3 \
-        --flash-attn on \
-        --n-gpu-layers "$gpu_layers" \
-        --n-cpu-moe "$cpu_moe" \
-        --n-cpu-ffn 0 \
-        --kv-unified \
-        --cache-type-k "$cache_type_k"  \
-        --cache-type-v "$cache_type_v" \
-        --cache-type-k-draft "$cache_type_draft_k" \
-        --cache-type-v-draft "$cache_type_draft_v" \
-
-        --load-mode mmap \
-        --fit off \
-
-        --no-mmproj \
-        --agent \
-
-        --batch-size "$batch" \
-        --ubatch-size "$ubatch" \
-
-        # EXPERIMENTAL for 80k of Qwen3.8 27B
-        #--ctx-checkpoints 4 --checkpoint-min-step 16384
-        #--ctx-checkpoints 2 --checkpoint-min-step 8192 \
-        #--ctx-checkpoints 16 --checkpoint-min-step 256 \
-        #--ctx-checkpoints 8 --checkpoint-min-step 2048 \
-        --ctx-checkpoints 4 --checkpoint-min-step 4096 \
-        #--ctx-checkpoints 2 --checkpoint-min-step 2048 \   # for Qwen Q4 and simila, trick to prevent memory accumulation and OOM crashes.
-
-        #--hip-fa-force-vec on \
-
-        #--draft-p-min 0.7 \   ### old parameter
-        #--spec-draft-p-min $DRAFT_P_MIN \
-        #--spec-mtp-cr-depth 1 \
-        #--spec-draft-adaptive \
-
-        # --cache-ram 16384    # it use RAM that can be used for bigger context
-        #--cache-ram 2048 \    # set lower
-
-        #--metrics \
-        #--perf \
-
-        #--temperature $TEMPERATURE \
-        #--top-k $TOP_K \
-        #--top-p $TOP_P \
-        #--min-p $MIN_P \
-        #--repeat-penalty $REPEAT_PENALTY \
-        --repeat-last-n 512 \
-
-        --samplers "penalties;dry;top_k;top_p;min_p;temperature"
-
-        #--dry_multiplier 0.05 \
-
-        --cache-reuse "$cache_reuse" \
-
-        #--context-shift \  not supported by Qwen3.8 27B
-        --reasoning-preserve \
-
-        --reasoning on \
-        --reasoning-effort "$REASONING_EFFORT"
-        --reasoning-budget 4096 \
-        --reasoning-budget-message "... Considering the limited time by the user, I have to give the solution based on the thinking directly now."
+    args+=(
+        --model "$model_path"
+        --ctx-size $((ctx_k * 1024))
+        --n-gpu-layers "$gpu_layers"
+        --n-cpu-moe "$cpu_moe"
+        --n-cpu-ffn 0
+        --cache-type-k "$cache_type_kv"
+        --cache-type-v "$cache_type_kv"
+        --cache-type-k-draft "$cache_type_draft_kv"
+        --cache-type-v-draft "$cache_type_draft_kv"
+        --batch-size "$batch"
+        --ubatch-size "$ubatch"
+        --cache-reuse "${cache_reuse:-0}"
     )
 
     add_jinja_arg args "$jinja" || return 1
 
-    # set specific model values
+    apply_model_sampling args "$model_file"
 
-    [[ -n "$QWEN38_REASONING_EFFORT" ]] && args+=(--chat-template-kwargs "{\"reasoning_effort\": \"$QWEN38_REASONING_EFFORT\"}")
-
-    if [[ "$model_file" == *Swift* ]]; then
-        debug "Apply SWIFT models values"
-        args+=(--temperature "$SWIFT_TEMPERATURE")
-        args+=(--top-k "$SWIFT_TOP_K")
-        args+=(--top-p "$SWIFT_TOP_P")
-        args+=(--min-p "$SWIFT_MIN_P")
-        args+=(--spec-draft-p-min "$SWIFT_DRAFT_P_MIN")
-        args+=(--repeat-penalty "$SWIFT_REPEAT_PENALTY")
-    elif [[ "$model_file" == *LFM* ]]; then
-        debug "Apply Liquid models values"
-        args+=(--temperature "$LIQUID_TEMPERATURE")
-        args+=(--top-k "$LIQUID_TOP_K")
-        args+=(--top-p "$LIQUID_TOP_P")
-        args+=(--min-p "$LIQUID_MIN_P")
-        args+=(--spec-draft-p-min "$LIQUID_DRAFT_P_MIN")
-        args+=(--repeat-penalty "$LIQUID_REPEAT_PENALTY")
-    else
-        debug "Apply general models values"
-        args+=(--temperature "$TEMPERATURE")
-        args+=(--top-k "$TOP_K")
-        args+=(--top-p "$TOP_P")
-        args+=(--min-p "$MIN_P")
-        args+=(--spec-draft-p-min "$DRAFT_P_MIN")
-        args+=(--repeat-penalty "$REPEAT_PENALTY")
-    fi
-
-    # Logging settings
-    args+=(--log-verbosity 4) # default is 3, we need this level to print out the GPU layers
-
-    # shellcheck disable=SC2034  # kept as the documented default for the "pred_type" output key
-    local pred_type="none" # default value
-
-    # Reduce RAM "cache" if no MoE or GPU offloading
-    if [[ "$cpu_moe" != "0" || "$gpu_layers" != "99" ]]; then
-        args+=(--cache-ram 4096) 
-    else
-        #args+=(--cache-ram 0)
-        args+=(--cache-ram 2048)
-    fi
-
-    [[ "$spec" != "none" ]] && args+=(--spec-type "$spec")
-
-    if [[ "$spec" == *draft-simple* || "$spec" == *ngram-simple* || "$spec" == *draft-dflash* || "$spec" == *draft-mtp* ]]; then
-        local pred_min
-        local pred_max
-        # Split the string by '/'
-        IFS='/' read -r pred_min pred_max <<< "$predict_token"
-        if [[ -z "$pred_min" || -z "$pred_max" ]]; then
-            echo "‼️ start_server was called with predict_token that does not follow the format 'min/max'" >&2
-            return 1
-        fi
-    fi
-
-    if [[ "$spec" == *draft-simple* ]]; then
-        #args+=(--spec-type "draft-simple")
-        args+=(--spec-draft-n-min "$pred_min")
-        args+=(--spec-draft-n-max "$pred_max")
-        print_value "Speculative type" "draft-simple (min: $pred_min, max: $pred_max)"
-    fi
-
-    if [[ "$spec" == *draft-mtp* ]]; then
-        args+=(--spec-draft-n-min "$pred_min")
-        args+=(--spec-draft-n-max "$pred_max")
-        print_value "Speculative type" "draft-mtp (min: $pred_min, max: $pred_max)"
-    fi
-
-    # accept 32/24 and also 16/16/1
-    if [[ "$spec" == *ngram-simple* ]]; then
-        local spec_ngram_simple_size_n   # lookup size
-        local spec_ngram_simple_size_m   # draft size
-        local spec_ngram_simple_min_hits # minimum hits
-        local ngram_array
-
-        if [[ -n "$ngram_values" ]]; then
-            # Split the string by '/' into an array
-            IFS='/' read -ra ngram_array <<< "$ngram_values"
-
-            # Assign values based on array length
-            if [[ ${#ngram_array[@]} -eq 3 ]]; then
-                spec_ngram_simple_size_n="${ngram_array[0]}"
-                spec_ngram_simple_size_m="${ngram_array[1]}"
-                spec_ngram_simple_min_hits="${ngram_array[2]}"
-            elif [[ ${#ngram_array[@]} -eq 2 ]]; then
-                spec_ngram_simple_size_n="${ngram_array[0]}"
-                spec_ngram_simple_size_m="${ngram_array[1]}"
-                spec_ngram_simple_min_hits=1  # Default if not provided
-            else
-                echo "❌ start_server was called with ngram_values that does not follow the format 'n/m' or 'n/m/min_hits'" >&2
-                return 1
-            fi
-        else
-            # Fallback to generic predict_tokens argument
-            spec_ngram_simple_size_n="$pred_min"
-            spec_ngram_simple_size_m="$pred_max"
-            spec_ngram_simple_min_hits=1
-        fi
-
-        args+=(--spec-ngram-simple-size-n "$spec_ngram_simple_size_n")
-        args+=(--spec-ngram-simple-size-m "$spec_ngram_simple_size_m")
-        args+=(--spec-ngram-simple-min-hits "$spec_ngram_simple_min_hits")
-        print_value "Speculative type" "ngram-simple (size_N: $spec_ngram_simple_size_n, size_M: $spec_ngram_simple_size_m, min_hits: $spec_ngram_simple_min_hits)"
-    fi
-
-    if [[ "$spec" == *draft-dflash* ]]; then
-
-        if [[ -z "$draft_model" ||  "$draft_model" == "none" ]]; then
-            echo -e "‼️ draft_model has to be set with Speculative type DFlash" >&2
-            return 1
-        fi
-        
-        args+=(--spec-draft-n-min "$pred_min")
-        args+=(--spec-draft-n-max "$pred_max")
-        print_value "Speculative type" "draft-dflash (min: $pred_min, max: $pred_max)"
-    fi
-
-    if [[ "$spec" == *ngram-mod* ]]; then
-        # EXPERIMENTAL: ngram-mod
-        #args+=(--spec-type "draft-mtp,ngram-mod")
-        args+=(--spec-ngram-mod-n-match 24)  # default:
-        args+=(--spec-ngram-mod-n-min 8)     # default:
-        args+=(--spec-ngram-mod-n-max 32)    # default:
-    fi
-
-    # External draft model
-    if [[ -n "$draft_model" && "$draft_model" != "none" ]]; then
-        local draft_model_path="$GGUF_FOLDER/$draft_model"
-
-        if [[ ! -f "$draft_model_path" ]]; then
-            echo -e "‼️ Draft model '$draft_model' file not found" >&2
-            return 1
-        fi 
-
-        args+=(--spec-draft-model "$draft_model_path")
-        print_value "Draft Model" "$draft_model"
-    fi
+    apply_speculative_args args "$spec" "$predict_token" "${ngram_values:-}" "$draft_model" || return 1
 
     add_file_arg args --ple "$ple" "PLE (extra GGUF shard)" || return 1
 
-    # clean log
-    echo "" > $SERVER_LOG
+    # Reduce RAM "cache" if no MoE or GPU offloading
+    if [[ "$cpu_moe" != "0" || "$gpu_layers" != "99" ]]; then
+        args+=(--cache-ram 4096)
+    else
+        args+=(--cache-ram 2048)
+    fi
 
-    # Start the server and suppress the initial PID notificatoion 
-    #{ "$LLAMA_BINS_FOLDER/llama-server.exe" "${args[@]}" \
-    #    > logs/llama_server.log 2>&1 & } >/dev/null
+    [[ -n "${alias:-}" ]] && args+=(--alias "$alias")
+
+    # clean log
+    echo "" > "$SERVER_LOG"
 
     ("$LLAMA_BINS_FOLDER/llama-server.exe" "${args[@]}" \
-        > $SERVER_LOG 2>&1 & ) >/dev/null
-
-
-    # from Git Bash, assuming LLAMA_BINS_FOLDER=/c/Path/To/Llama
-    #cmd.exe /c start "" /MIN "C:\Path\To\Llama\llama-server.exe" arg1 arg2
-    #cmd /c "start /B /MIN \"\" \"$LLAMA_BINS_FOLDER/llama-server.exe\" ${args[@]} > $SERVER_LOG 2>&1 "
-
-    #echo "Start the server........................"
-
-    # start /B "" : this start a process detached from calling process with a empty title
-    #start /B "" "$LLAMA_BINS_FOLDER/llama-server.exe" "${args[@]}" > $SERVER_LOG 2>&1
-
-    #local SERVER_PID=$!
-    #wait "$SERVER_PID" 2>/dev/null
-
-    # Disown the background job immediately. 
-    # This prevents Bash from printing "[x] Exit 1" when the launcher finishes.
-    #disown
+        > "$SERVER_LOG" 2>&1 & ) >/dev/null
 
     # Wait for the server to come alive (up to SERVER_START_TIMEOUT_S)
     wait_for_server_ready
 }
-
 
 ## Returns 0 when llama-server answers 200 on /health, 1 otherwise.
 is_server_healthy() {
