@@ -121,6 +121,41 @@ add_jinja_arg() {
 }
 
 
+# apply_model_sampling <args-array> <model_file>
+# Adds the sampling flags tuned for the model family: Swift, Liquid (LFM), or general.
+apply_model_sampling() {
+    # nameref differs from the caller's array name to avoid a bash circular reference
+    local -n sampling_args="$1"
+    local model_file="$2"
+
+    if [[ "$model_file" == *Swift* ]]; then
+        debug "Apply SWIFT models values"
+        sampling_args+=(--temperature "$SWIFT_TEMPERATURE")
+        sampling_args+=(--top-k "$SWIFT_TOP_K")
+        sampling_args+=(--top-p "$SWIFT_TOP_P")
+        sampling_args+=(--min-p "$SWIFT_MIN_P")
+        sampling_args+=(--spec-draft-p-min "$SWIFT_DRAFT_P_MIN")
+        sampling_args+=(--repeat-penalty "$SWIFT_REPEAT_PENALTY")
+    elif [[ "$model_file" == *LFM* ]]; then
+        debug "Apply Liquid models values"
+        sampling_args+=(--temperature "$LIQUID_TEMPERATURE")
+        sampling_args+=(--top-k "$LIQUID_TOP_K")
+        sampling_args+=(--top-p "$LIQUID_TOP_P")
+        sampling_args+=(--min-p "$LIQUID_MIN_P")
+        sampling_args+=(--spec-draft-p-min "$LIQUID_DRAFT_P_MIN")
+        sampling_args+=(--repeat-penalty "$LIQUID_REPEAT_PENALTY")
+    else
+        debug "Apply general models values"
+        sampling_args+=(--temperature "$TEMPERATURE")
+        sampling_args+=(--top-k "$TOP_K")
+        sampling_args+=(--top-p "$TOP_P")
+        sampling_args+=(--min-p "$MIN_P")
+        sampling_args+=(--spec-draft-p-min "$DRAFT_P_MIN")
+        sampling_args+=(--repeat-penalty "$REPEAT_PENALTY")
+    fi
+}
+
+
 # start_server 
 #   model: the model name
 #   ctx_k: context size (8 for 8k, 16 for 16k...) 
@@ -133,6 +168,8 @@ add_jinja_arg() {
 #   ple: extra GGUF shard with the per-layer embeddings (optional, "none" = off)
 #   jinja: 0/1 to (dis)able the jinja template engine, or a chat template file inside $GGUF_FOLDER
 #   batch: batch and ubatch size
+#   alias: optional model alias shown by the server (optional, $14)
+#   cache_reuse: KV cache chunks reused across requests (optional, $15, default 0 for clean benchmarks)
 start_server() {
     debug_function "start_server"
 
@@ -150,11 +187,13 @@ start_server() {
     local batch="${11}"
     local ubatch="${12}"
     local ple="${13:-}"
-        
+    local alias="${14:-}"
+    local cache_reuse="${15:-0}"
+
     # stop running server
     stop_server >&2
 
-    if [ -z "$model" ]; then
+    if [ -z "$model_file" ]; then
         echo "‼️ start_server was called with empty model" >&2
         return 1
     fi
@@ -182,7 +221,7 @@ start_server() {
     echo >&2
     echo "=========================================================" >&2
     echo "START SERVER "
-    echo "MODEL:   ${yellow}$model${reset}" >&2
+    echo "MODEL:   ${yellow}$model_file${reset}" >&2
     echo "CONTEXT: ${yellow}$ctx_k k${reset}" >&2
     echo "=========================================================" >&2
     
@@ -214,9 +253,6 @@ start_server() {
     #--defrag-thold 0.1
     #--draft-min 1             # min tokens to draft before verifying
     #--draft-p-min 0.6 \       # stop drafting if token probability drops below this   (default: 0.75)
-
-    #local cache_reuse=256     # reuse KV cache chunks across requests (big win for similar prompts)
-    local cache_reuse=0        # 0 to have clean benchmark
 
     local args=(
         --host 127.0.0.1 \
@@ -292,35 +328,11 @@ start_server() {
 
     add_jinja_arg args "$jinja" || return 1
 
-    # set specific model values
+    [[ -n "$alias" ]] && args+=(--alias "$alias")
 
     [[ -n "$QWEN38_REASONING_EFFORT" ]] && args+=(--chat-template-kwargs "{\"reasoning_effort\": \"$QWEN38_REASONING_EFFORT\"}")
 
-    if [[ "$model_file" == *Swift* ]]; then
-        debug "Apply SWIFT models values"
-        args+=(--temperature "$SWIFT_TEMPERATURE")
-        args+=(--top-k "$SWIFT_TOP_K")
-        args+=(--top-p "$SWIFT_TOP_P")
-        args+=(--min-p "$SWIFT_MIN_P")
-        args+=(--spec-draft-p-min "$SWIFT_DRAFT_P_MIN")
-        args+=(--repeat-penalty "$SWIFT_REPEAT_PENALTY")
-    elif [[ "$model_file" == *LFM* ]]; then
-        debug "Apply Liquid models values"
-        args+=(--temperature "$LIQUID_TEMPERATURE")
-        args+=(--top-k "$LIQUID_TOP_K")
-        args+=(--top-p "$LIQUID_TOP_P")
-        args+=(--min-p "$LIQUID_MIN_P")
-        args+=(--spec-draft-p-min "$LIQUID_DRAFT_P_MIN")
-        args+=(--repeat-penalty "$LIQUID_REPEAT_PENALTY")
-    else
-        debug "Apply general models values"
-        args+=(--temperature "$TEMPERATURE")
-        args+=(--top-k "$TOP_K")
-        args+=(--top-p "$TOP_P")
-        args+=(--min-p "$MIN_P")
-        args+=(--spec-draft-p-min "$DRAFT_P_MIN")
-        args+=(--repeat-penalty "$REPEAT_PENALTY")
-    fi
+    apply_model_sampling args "$model_file"
 
     # Logging settings
     args+=(--log-verbosity 4) # default is 3, we need this level to print out the GPU layers
