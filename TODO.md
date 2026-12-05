@@ -59,7 +59,7 @@
 
 ## Done
 
-- [feat/43_feature8_unify_server_call] Feature 8 + Bug 19 — one `start_server()` for test and prod paths: helpers (`build_base_args`, `apply_model_sampling`, `apply_speculative_args`, `extract_cache_types`) replace duplicated flag building; prod loads YAML then delegates; `$1` (model file) is validated instead of the global `$model`; unit tests in `scripts/tests/test_start_server_args.sh`
+- [feat/43_feature8_unify_server_call] Feature 8 + Bug 19 — one `start_server()` for test and prod paths: helpers (`build_base_args`, `apply_model_sampling`, `apply_speculative_args`, `extract_cache_types`) replace duplicated flag building; prod loads YAML then delegates; `$1` (model file) is validated instead of the global `$model`
 - [fix/42_bug30_shell_crash] Bug 30 — a failed server start no longer closes the user's shell (no errexit leak, no `exit` in sourced functions)
 - [fix/41_bug26_unknown_architecture] Bug 26 — detect "unknown model architecture" errors and fail fast instead of waiting for timeout
 - [feat/40_feature28_jinja_template_file] Feature 28 — `jinja` also accepts a chat template file inside `$GGUF_FOLDER` (`--chat-template-file`)
