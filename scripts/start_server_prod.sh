@@ -18,7 +18,7 @@ set_title() {
 
 if [[ ! -f "$models_config_file" ]]; then
     echo "File \"$models_config_file\" not found"
-    exit 1
+    return 1
 fi
 
 args=(
@@ -148,7 +148,7 @@ start_server() {
         # Check if list is empty
         if [[ -z "$models_list" ]]; then
             echo "Error: No models found in $models_config_file"
-            exit 1
+            return 1
         fi
 
         # Create an array for the select loop
@@ -249,8 +249,8 @@ start_server() {
     local jinja
 
     # check mandatory variables
-    required_var "spec_type" || { set_title "🦙 🔴 error $model_id"; exit 1; } 
-    required_var "quant" || { set_title "🦙 🔴 error $model_id"; exit 1; }
+    required_var "spec_type" || { set_title "🦙 🔴 error $model_id"; return 1; }
+    required_var "quant" || { set_title "🦙 🔴 error $model_id"; return 1; }
 
     # estrapolate Quantization parameters
     #check_var "quant"

@@ -31,28 +31,6 @@
 
   Is not possible to catch any generic error?
 
-- Bug 30 [IMPORTANT] - An err on llama-server still crash the shell.
-  The shell forced a restart. It loose teh path and the injected functions.
-
-  ```
-    =========================================================
-    START SERVER
-    MODEL:   Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
-    CONTEXT: 96 k
-    =========================================================
-    Chat template                 : chat_template.jinja
-    Speculative type              : ngram-simple (size_N: 32, size_M: 48, min_hits: 1)
-    PLE (extra GGUF shard)        : Qwen4-35B-A3B-engram-IQ4_NL.gguf
-    Waiting for llama-server to load model.............................................................. not ready after 180 seconds
-    ❌ ERROR: Failed to start model
-    error=Failed to start model
-
-    [process exited with code 1 (0x00000001)]
-    You can now close this terminal with Ctrl+D, or press Enter to restart.
-  ```
-
-  An error should NOT crash the shell.
-
 ### CI
 
 - Feature 16 | CI job for the shell scripts (extends Feature 13)
@@ -86,6 +64,7 @@
 
 ## Done
 
+- [fix/42_bug30_shell_crash] Bug 30 — a failed server start no longer closes the user's shell (no errexit leak, no `exit` in sourced functions)
 - [fix/41_bug26_unknown_architecture] Bug 26 — detect "unknown model architecture" errors and fail fast instead of waiting for timeout
 - [feat/40_feature28_jinja_template_file] Feature 28 — `jinja` also accepts a chat template file inside `$GGUF_FOLDER` (`--chat-template-file`)
 - [feat/39_feature27_ple_arg] Feature 27 — `--ple` (extra GGUF shard) supported in the prod and test server calls

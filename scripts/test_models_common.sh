@@ -4,8 +4,6 @@ source server_common.sh
 
 test_code_file="test_code.fs"
 
-set -euo pipefail
-
 # call the model with a pompt that check if the model supports OpenAI tools calling
 test_call() {
     debug_function "test_call"
@@ -127,7 +125,7 @@ llamacpp_run() {
 
     if [ -z "$prompt" ]; then
         echo "‼️ llamacpp_run_ called with empty prompt" >&2
-        exit 1
+        return 1
     fi
 
     # 1. Build the payload with your exact parameters (OpenAI compatible schema)
