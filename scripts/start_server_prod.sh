@@ -9,8 +9,10 @@ source server_common.sh
 
 models_config_file="models_config.yaml"
 
-# The prod menu function below takes over the start_server name, so keep the
-# unified launcher from server_common.sh reachable under another name.
+# This file defines its own start_server() (pick a model from a menu, read its
+# YAML settings, launch it). That replaces the start_server() from server_common.sh,
+# which just launches the server. Save the launcher as start_server_unified first,
+# so the menu version below can still call it instead of calling itself.
 if ! declare -f start_server > /dev/null; then
     echo "❌ server_common.sh did not define start_server" >&2
     return 1
