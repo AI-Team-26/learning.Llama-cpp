@@ -90,14 +90,13 @@ _test_model() {
         "$ctx_k" \
         "$gpu_layers" \
         "$cpu_moe" \
-        "$quant" \
         "$spec" \
         "$draft_model" \
         "$predict_token" \
-        "$ngram_values" \
         "$jinja" \
         "$batch" \
         "$ubatch"
+    # quant and ngram_values are read as globals when set
 
     if (( $? != 0 )); then
         echo "⛔ start_server failed (rc=$rc) — skipping the test call" >&2

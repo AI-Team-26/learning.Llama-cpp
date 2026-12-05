@@ -66,6 +66,7 @@ print_test_call() {
     # server log; fall back to the global rate when a single type is active,
     # else "(---)"
     local spec_cell="--"
+    # shellcheck disable=SC2154  # set at runtime by declare_output_values from extract_info_from_server_log output
     if [[ "$pred_type" != "none" ]]; then
         local names=()
         local infos=()
