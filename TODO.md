@@ -22,9 +22,6 @@
   Thinking Mode: temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0, repetition_penalty=1.0
   Instruct (or non-thinking) mode: temperature=0.7, top_p=0.80, top_k=20, min_p=0.0, presence_penalty=1.5, repetition_penalty=1.0
 
-- Bug 26 | manage error for unknown architecture
-  llama-server error in log: 0.03.226.185 E llama_model_load: error loading model: unknown model architecture: 'gigachat4'
-
 ### CI
 
 - Feature 16 | CI job for the shell scripts (extends Feature 13)
@@ -60,6 +57,7 @@
 
 ## Done
 
+- [fix/41_bug26_unknown_architecture] Bug 26 — detect "unknown model architecture" errors and fail fast instead of waiting for timeout
 - [feat/40_feature28_jinja_template_file] Feature 28 — `jinja` also accepts a chat template file inside `$GGUF_FOLDER` (`--chat-template-file`)
 - [feat/39_feature27_ple_arg] Feature 27 — `--ple` (extra GGUF shard) supported in the prod and test server calls
 - [fix/35_bug17_startup_timeout] Bug 17 — single `wait_for_server_ready()` with `SERVER_START_TIMEOUT_S`, log inspected on every tick
