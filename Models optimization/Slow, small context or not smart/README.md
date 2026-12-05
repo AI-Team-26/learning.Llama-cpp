@@ -96,7 +96,6 @@ _test_model() {
         "$jinja" \
         "$batch" \
         "$ubatch"
-    # quant and ngram_values are read as globals when set
 
     if (( $? != 0 )); then
         echo "⛔ start_server failed (rc=$rc) — skipping the test call" >&2
