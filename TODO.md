@@ -4,6 +4,9 @@
 
 ### Scripts robustness
 
+- Bug 19 (remainder) | old 10-arg `_test_model` snippets in some `Models optimization/*.md` notes
+  The unified `start_server` keeps the 13-arg order (quant at $5). A few historical md snippets still use the old 10-arg order (spec at $5). Decide whether to update those snippets or leave them as historical notes. Needs alex-piccione's call.
+
 - Bug 18 | curl health poll has no timeout
   A server that accepts the connection but hangs blocks the wait loop past the 180 s budget.
   Add `--max-time 2 --connect-timeout 1` in `is_server_healthy()` (scripts/server_common.sh).
@@ -59,7 +62,7 @@
 
 ## Done
 
-- [feat/44_feature8_unify_server_call] Feature 8 + Bug 19 — prod server start delegates to the unified start_server(); model param validated instead of the global
+- [feat/44_feature8_unify_server_call] Feature 8 — prod server start delegates to the unified start_server(); Bug 19 global-model validation fixed (model param checked instead of `$model`)
 - [fix/42_bug30_shell_crash] Bug 30 — a failed server start no longer closes the user's shell (no errexit leak, no `exit` in sourced functions)
 - [fix/41_bug26_unknown_architecture] Bug 26 — detect "unknown model architecture" errors and fail fast instead of waiting for timeout
 - [feat/40_feature28_jinja_template_file] Feature 28 — `jinja` also accepts a chat template file inside `$GGUF_FOLDER` (`--chat-template-file`)

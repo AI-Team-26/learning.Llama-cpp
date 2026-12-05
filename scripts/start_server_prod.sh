@@ -11,6 +11,10 @@ models_config_file="models_config.yaml"
 
 # The prod menu function below takes over the start_server name, so keep the
 # unified launcher from server_common.sh reachable under another name.
+if ! declare -f start_server > /dev/null; then
+    echo "❌ server_common.sh did not define start_server" >&2
+    return 1
+fi
 eval "start_server_unified() $(declare -f start_server | tail -n +2)"
 
 # Set terminal window title
@@ -99,6 +103,8 @@ start_server() {
     fi
 
     # cache_reuse 64: reuse KV cache chunks across requests (big win for similar prompts)
+    # spec_type and the other YAML keys are assigned by the declare loop above.
+    # shellcheck disable=SC2154
     if start_server_unified \
         "$file" \
         "$ctx_k" \
