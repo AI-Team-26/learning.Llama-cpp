@@ -337,8 +337,13 @@ apply_speculative_args() {
 #   $1 model_file  $2 ctx_k  $3 gpu_layers  $4 cpu_moe  $5 spec
 #   $6 draft_model  $7 predict_token  $8 jinja  $9 batch  $10 ubatch  $11 ple (optional)
 # Globals read here: quant (KV cache types, default q8_0), ngram_values, alias, cache_reuse (default 0).
-start_server() {
-    debug_function "start_server"
+# Test scripts call start_server; it just forwards to start_server_unified.
+# The prod script defines its own start_server (a model menu) and calls
+# start_server_unified directly.
+start_server() { start_server_unified "$@"; }
+
+start_server_unified() {
+    debug_function "start_server_unified"
 
     local model_file="${1:-}"
     local ctx_k="${2:-}"
@@ -353,7 +358,7 @@ start_server() {
     local ple="${11:-}"
 
     if [[ -z "$model_file" || -z "$ctx_k" || -z "$gpu_layers" || -z "$spec" ]]; then
-        echo "‼️ start_server needs at least: model_file ctx_k gpu_layers cpu_moe spec" >&2
+        echo "‼️ start_server_unified needs at least: model_file ctx_k gpu_layers cpu_moe spec" >&2
         return 1
     fi
 

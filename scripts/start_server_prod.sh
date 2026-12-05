@@ -7,15 +7,10 @@
 source common.sh
 source server_common.sh
 
-# The prod menu function below takes over the start_server name, so keep the
-# unified launcher from server_common.sh reachable under another name.
-if ! declare -f start_server > /dev/null; then
-    echo "❌ server_common.sh did not define start_server" >&2
-    return 1
-fi
-eval "start_server_unified() $(declare -f start_server | tail -n +2)"
-
 models_config_file="models_config.yaml"
+
+# start_server_unified (from server_common.sh) launches the server.
+# The start_server() below is the production model menu; it calls start_server_unified.
 
 # Set terminal window title
 set_title() {
