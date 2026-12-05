@@ -251,7 +251,8 @@ start_server() {
         #--ctx-checkpoints 4 --checkpoint-min-step 16384
         #--ctx-checkpoints 2 --checkpoint-min-step 8192 \
         #--ctx-checkpoints 16 --checkpoint-min-step 256 \
-        --ctx-checkpoints 8 --checkpoint-min-step 2048 \
+        #--ctx-checkpoints 8 --checkpoint-min-step 2048 \
+        --ctx-checkpoints 4 --checkpoint-min-step 4096 \
         #--ctx-checkpoints 2 --checkpoint-min-step 2048 \   # for Qwen Q4 and simila, trick to prevent memory accumulation and OOM crashes.
 
         #--hip-fa-force-vec on \

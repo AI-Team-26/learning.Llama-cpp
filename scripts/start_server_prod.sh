@@ -43,7 +43,8 @@ args=(
     # EXPERIMENTAL for 80k of Qwen3.8 27B
     #--ctx-checkpoints 4 --checkpoint-min-step 16384 \
     #--ctx-checkpoints 2 --checkpoint-min-step 8192 \
-    --ctx-checkpoints 8 --checkpoint-min-step 2048 \
+    #--ctx-checkpoints 8 --checkpoint-min-step 2048 \
+    --ctx-checkpoints 4 --checkpoint-min-step 4096 \
     # for Qwen Q4 and simila, trick to prevent memory accumulation and OOM crashes.
     #--ctx-checkpoints 2 --checkpoint-min-step 2048 \
 

@@ -11,18 +11,25 @@
 
 model=Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
 ple=Qwen4-35B-A3B-engram-IQ4_NL.gguf
-ctx_k=64
+ctx_k=96
 gpu_layers=99
 cpu_moe=0
-quant=q4_0
-spec=none
+quant=q8_0/q4_0
+spec=ngram-simple
 draft_model=none
 predict_token=1/2
-ngam_values=16/16
+ngram_values=24/24
 jinja=chat_template.jinja
-batch=1024
-ubatch=512
+batch=2048
+ubatch=1024
 _test_model
+
+
+| Speed   | Ctx   | MoE | GPU   | VRAM | VRAM/RAM  | CH  (draft) | Tokens | Time | Speculative Prediction                       | Batch/Ub. | Note              |
+| ------- | ----- | --- | ----- | ---- | --------- | ----------- | ------ | ---- | -------------------------------------------- | --------- |------------------ |
+|  53 t/s |  96 k |   0 | 42/42 | 12.5 | 10.3/0.1  | q8_0 (q8_0) |   1217 |  22s | --                                           | 2048/1024 |                   |
+|  54 t/s |  64 k |   0 | 42/42 | 11.4 | 10.3/0.0  | q4_0 (q4_0) |   1151 |  22s | --                                           |  1024/512 |                   |
+|  65 t/s |  96 k |   0 | 42/42 | 12.5 | 10.3/0.1  | q8_0 (q8_0) |   1200 |  19s | 93% = N-gram 24/24/1 (100%)                  | 2048/1024 |                   |
 
 
 ```
