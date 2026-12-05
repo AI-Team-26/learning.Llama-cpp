@@ -356,7 +356,7 @@ start_server() {
     add_jinja_arg args "${jinja:-}" || { set_title "🦙 🔴 error $model_id"; return 1; }
 
     #[[ "$QWEN_REASONING_EFFORT_MEDIUM" == "1" ]] && args+=(--chat-template-kwargs '{"reasoning_effort":"medium"}')
-    [[ -n "$QWEN_REASONING_EFFORT" ]] && args+=(--chat-template-kwargs '{"reasoning_effort":"$"$QWEN_REASONING_EFFORT""}')
+    [[ -n "$QWEN_REASONING_EFFORT" ]] && args+=(--chat-template-kwargs "{\"reasoning_effort\": \"$QWEN_REASONING_EFFORT\"}")
 
     echo >&2
     echo "=========================================================" >&2

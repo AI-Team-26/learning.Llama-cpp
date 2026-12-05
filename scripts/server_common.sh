@@ -293,7 +293,7 @@ start_server() {
     add_jinja_arg args "$jinja" || return 1
 
     # set specific model values
-    [[ -n "$QWEN_REASONING_EFFORT" ]] && args+=(--chat-template-kwargs '{"reasoning_effort":"$"$QWEN_REASONING_EFFORT""}')
+    [[ -n "$QWEN_REASONING_EFFORT" ]] && args+=(--chat-template-kwargs "{\"reasoning_effort\": \"$QWEN_REASONING_EFFORT\"}")
 
     if [[ "$model_file" == *Swift* ]]; then
         debug "Apply SWIFT models values"

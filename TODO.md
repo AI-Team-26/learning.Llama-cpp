@@ -22,6 +22,37 @@
   Thinking Mode: temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0, repetition_penalty=1.0
   Instruct (or non-thinking) mode: temperature=0.7, top_p=0.80, top_k=20, min_p=0.0, presence_penalty=1.5, repetition_penalty=1.0
 
+- Bug 29 - An unmanaged error calling llama-server is still leaving the UI hanging up for the max time:
+  Log: error: invalid argument: --chat-template-kwargs{"reasoning-effort":"$"$QWEN-REASONING-EFFORT""}
+  UI: 
+    Waiting for llama-server to load model.............................................................. not ready after 180 seconds
+    ❌ ERROR: Failed to start model
+    error=Failed to start model
+
+  Is not possible to catch any generic error?
+
+- Bug 30 [IMPORTANT] - An err on llama-server still crash the shell.
+  The shell forced a restart. It loose teh path and the injected functions.
+
+  ```
+    =========================================================
+    START SERVER
+    MODEL:   Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+    CONTEXT: 96 k
+    =========================================================
+    Chat template                 : chat_template.jinja
+    Speculative type              : ngram-simple (size_N: 32, size_M: 48, min_hits: 1)
+    PLE (extra GGUF shard)        : Qwen4-35B-A3B-engram-IQ4_NL.gguf
+    Waiting for llama-server to load model.............................................................. not ready after 180 seconds
+    ❌ ERROR: Failed to start model
+    error=Failed to start model
+
+    [process exited with code 1 (0x00000001)]
+    You can now close this terminal with Ctrl+D, or press Enter to restart.
+  ```
+
+  An error should NOT crash the shell.
+
 ### CI
 
 - Feature 16 | CI job for the shell scripts (extends Feature 13)
