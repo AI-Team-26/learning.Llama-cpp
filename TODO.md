@@ -53,8 +53,6 @@
 - Feature 24 | Test structured output (GBNF grammar / json_schema)
   Tool support is detected but constrained decoding is untested; needed for reliable tool calls and JSON answers.
 
-- Feature 28 - Add the jinja=<chat_remplate.jinja> using existing jinja parameter, so that llama-server is using the template file
-
 ## Done
 
 - [fix/41_bug26_unknown_architecture] Bug 26 — detect "unknown model architecture" errors and fail fast instead of waiting for timeout
