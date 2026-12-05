@@ -72,25 +72,52 @@ get_current_model() {
 }
 
 
-# add_ple_arg <args-array> <value>
-# --ple (alias --shard) loads an extra GGUF file holding the per-layer embedding (PLE) tensors of the main model.
-# The value is a file name inside $GGUF_FOLDER, or a path that exists as given. "none" or empty adds nothing.
-add_ple_arg() {
+# add_file_arg <args-array> <flag> <value> <label>
+# Adds "<flag> <path>" for a file name inside $GGUF_FOLDER, or a path that exists as given.
+# "none" or empty adds nothing. Returns 1 when the file cannot be found.
+add_file_arg() {
     local -n out_args="$1"
-    local ple="$2"
+    local flag="$2"
+    local value="$3"
+    local label="$4"
 
-    [[ -z "$ple" || "$ple" == "none" ]] && return 0
+    [[ -z "$value" || "$value" == "none" ]] && return 0
 
-    local ple_path="$ple"
-    [[ -f "$ple_path" ]] || ple_path="$GGUF_FOLDER/$ple"
+    local path="$value"
+    [[ -f "$path" ]] || path="$GGUF_FOLDER/$value"
 
-    if [[ ! -f "$ple_path" ]]; then
-        echo -e "‼️ PLE file '$ple' not found" >&2
+    if [[ ! -f "$path" ]]; then
+        echo -e "‼️ $label file '$value' not found" >&2
         return 1
     fi
 
-    out_args+=(--ple "$ple_path")
-    print_value "PLE (extra GGUF shard)" "$ple"
+    out_args+=("$flag" "$path")
+    print_value "$label" "$value"
+}
+
+
+# add_jinja_arg <args-array> <jinja>
+# The "jinja" model config value:
+#   empty or "0" -> the template engine stays off, no argument is added
+#   "1"         -> the template engine is enabled (--jinja)
+#   anything else is a chat template file inside $GGUF_FOLDER, used by the engine
+#                 (--chat-template-file); --jinja has to come first
+add_jinja_arg() {
+    # the name differs from add_file_arg's nameref on purpose: the same name would
+    # make bash report a circular reference and drop the extra arguments
+    local -n jinja_args="$1"
+    local jinja="$2"
+
+    case "$jinja" in
+        ""|"0") return 0 ;;
+        "1") jinja_args+=(--jinja); return 0 ;;
+    esac
+
+    # resolve first: a missing template file must not leave a half-built argument list
+    local -a template_args=()
+    add_file_arg template_args --chat-template-file "$jinja" "Chat template" || return 1
+    # --jinja has to come before --chat-template-file, otherwise the file is rejected
+    jinja_args+=(--jinja "${template_args[@]}")
 }
 
 
@@ -104,7 +131,7 @@ add_ple_arg() {
 #   draft_model: draft model
 #   predict_token: number of token to predict, min/max (5/10)
 #   ple: extra GGUF shard with the per-layer embeddings (optional, "none" = off)
-#   jinja: not used... (possibly required by some models)
+#   jinja: 0/1 to (dis)able the jinja template engine, or a chat template file inside $GGUF_FOLDER
 #   batch: batch and ubatch size
 start_server() {
     debug_function "start_server"
@@ -261,7 +288,7 @@ start_server() {
         --reasoning-budget-message "... Considering the limited time by the user, I have to give the solution based on the thinking directly now."
     )
 
-    [[ "$jinja" == "1" ]] && args+=(--jinja) #|| args+=(--no-jinja)
+    add_jinja_arg args "$jinja" || return 1
 
     # set specific model values
     [[ "$QWEN_REASONING_EFFORT_MEDIUM" == "1" ]] && args+=(--chat-template-kwargs '{"reasoning_effort":"medium"}')
@@ -402,7 +429,7 @@ start_server() {
         print_value "Draft Model" "$draft_model"
     fi
 
-    add_ple_arg args "$ple" || return 1
+    add_file_arg args --ple "$ple" "PLE (extra GGUF shard)" || return 1
 
     # clean log
     echo "" > $SERVER_LOG

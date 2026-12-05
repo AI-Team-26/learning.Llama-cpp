@@ -49,7 +49,7 @@ let ``draft-mtp model produces exact expected args`` () =
     modelConfig.SpecType <- "draft-mtp"
     modelConfig.SpecDraftNMin <- 1
     modelConfig.SpecDraftNMax <- 4
-    modelConfig.Jinja <- 0
+    modelConfig.Jinja <- "0"
     let expected =
         fixedArgs 8001
         @ [ "--cache-type-k"; "q4_0"
@@ -88,7 +88,7 @@ let ``ngram-simple model with all options produces exact expected args`` () =
     modelConfig.SpecNgramSimpleSizeM <- 8
     modelConfig.SpecNgramSimpleMinHits <- 1
     modelConfig.DraftModel <- "mtp-draft.gguf"
-    modelConfig.Jinja <- 1
+    modelConfig.Jinja <- "1"
     modelConfig.QwenReasoningEffortMedium <- 1
     let expected =
         fixedArgs 8001
@@ -184,3 +184,35 @@ let ``ngram-simple without min hits throws`` () =
     modelConfig.SpecNgramSimpleSizeM <- 8
     let ex = expectArgError (fun () -> ServerArgs.Build("id", 8001, modelConfig, @"L:\GGUF") |> ignore)
     test <@ ex.Message.Contains "spec_ngram_simple_min_hits" @>
+
+let baseModelConfig () =
+    let modelConfig = ModelConfig()
+    modelConfig.File <- "x.gguf"
+    modelConfig.CtxK <- 64
+    modelConfig.GpuLayers <- 99
+    modelConfig.CpuMoe <- 0
+    modelConfig.Quant <- "q4_0"
+    modelConfig.Batch <- 1024
+    modelConfig.UBatch <- 512
+    modelConfig.SpecType <- "none"
+    modelConfig
+
+[<Test>]
+let ``jinja template file enables the engine and passes --chat-template-file`` () =
+    let ggufFolder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), System.Guid.NewGuid().ToString("N"))
+    System.IO.Directory.CreateDirectory(ggufFolder) |> ignore
+    let templatePath = System.IO.Path.Combine(ggufFolder, "qwen3.8.jinja")
+    System.IO.File.WriteAllText(templatePath, "") |> ignore
+    let modelConfig = baseModelConfig ()
+    modelConfig.Jinja <- "qwen3.8.jinja"
+    let actual = ServerArgs.Build("id", 8001, modelConfig, ggufFolder) |> List.ofSeq
+    System.IO.Directory.Delete(ggufFolder, true)
+    let jinjaIndex = actual |> List.findIndex ((=) "--jinja")
+    test <@ List.skip jinjaIndex actual = [ "--jinja"; "--chat-template-file"; templatePath ] @>
+
+[<Test>]
+let ``missing jinja template file throws`` () =
+    let modelConfig = baseModelConfig ()
+    modelConfig.Jinja <- "does-not-exist.jinja"
+    let ex = expectArgError (fun () -> ServerArgs.Build("id", 8001, modelConfig, @"L:\GGUF") |> ignore)
+    test <@ ex.Message.Contains "does-not-exist.jinja" @>

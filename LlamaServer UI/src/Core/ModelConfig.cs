@@ -24,6 +24,7 @@ public sealed class ModelConfig
     public int? SpecNgramSimpleSizeM { get; set; }
     public int? SpecNgramSimpleMinHits { get; set; }
     public string? DraftModel { get; set; }
-    public int? Jinja { get; set; }
+    // "jinja" is a string: "0"/"1" switch the template engine, a file name is a chat template file.
+    public string? Jinja { get; set; }
     public int? QwenReasoningEffortMedium { get; set; }
 }
