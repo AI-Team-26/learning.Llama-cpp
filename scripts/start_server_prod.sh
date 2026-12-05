@@ -279,7 +279,7 @@ start_server() {
     fi
 
     args+=(--model "$model_file")
-    if [[ -n "$alias" ]]; then
+    if [[ -n "${alias:-}" ]]; then
         args+=(--alias "$alias")
     else
         args+=(--alias "$model_id")
@@ -341,7 +341,7 @@ start_server() {
     fi
 
     # External draft model
-    if [[ -n "$draft_model" && "$draft_model" != "none" ]]; then
+    if [[ -n "${draft_model:-}" && "$draft_model" != "none" ]]; then
         local draft_model_path="$GGUF_FOLDER/$draft_model"
         if [[ ! -f "$draft_model_path" ]]; then
             echo -e "‼️ Draft model '$draft_model' file not found" >&2
