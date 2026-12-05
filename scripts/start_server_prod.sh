@@ -9,15 +9,8 @@ source server_common.sh
 
 models_config_file="models_config.yaml"
 
-# This file defines its own start_server() (pick a model from a menu, read its
-# YAML settings, launch it). That replaces the start_server() from server_common.sh,
-# which just launches the server. Save the launcher as start_server_unified first,
-# so the menu version below can still call it instead of calling itself.
-if ! declare -f start_server > /dev/null; then
-    echo "❌ server_common.sh did not define start_server" >&2
-    return 1
-fi
-eval "start_server_unified() $(declare -f start_server | tail -n +2)"
+# start_server_unified (from server_common.sh) launches the server.
+# The start_server() below is the production model menu; it calls start_server_unified.
 
 # Set terminal window title
 set_title() {

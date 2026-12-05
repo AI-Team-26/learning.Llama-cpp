@@ -156,7 +156,7 @@ apply_model_sampling() {
 }
 
 
-# start_server 
+# start_server_unified
 #   model: the model name
 #   ctx_k: context size (8 for 8k, 16 for 16k...) 
 #   gpu_layers: max. number of layers to store in VRAM, either an exact number, 'auto', or 'all'
@@ -170,8 +170,13 @@ apply_model_sampling() {
 #   batch: batch and ubatch size
 #   alias: optional model alias shown by the server (optional, $14)
 #   cache_reuse: KV cache chunks reused across requests (optional, $15, default 0 for clean benchmarks)
-start_server() {
-    debug_function "start_server"
+# Test scripts call start_server; it just forwards to start_server_unified.
+# The prod script defines its own start_server (a model menu) and calls
+# start_server_unified directly.
+start_server() { start_server_unified "$@"; }
+
+start_server_unified() {
+    debug_function "start_server_unified"
 
     local model_file="$1"
     #local pre=
