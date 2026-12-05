@@ -10,6 +10,7 @@
 | KAT-Coder-V2.5-Dev-MTP-MXFP4_MOE_noctrex.gguf          |      | ❌ Too slow                                    |
 
 
+
 ## ✔️ Cerebellum-14GB-V2 (deucebucket)
 KAT-Coder-V2.5-Dev-Cerebellum-14GB-v2_deucebucket.gguf              11.8 GB
 https://huggingface.co/deucebucket/KAT-Coder-V2.5-Dev-Cerebellum-GGUF
