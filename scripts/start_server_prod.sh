@@ -18,7 +18,7 @@ set_title() {
 
 if [[ ! -f "$models_config_file" ]]; then
     echo "File \"$models_config_file\" not found"
-    exit 1
+    return 1
 fi
 
 args=(
@@ -91,6 +91,7 @@ args=(
     --reasoning-preserve \
 
     --reasoning on \
+    --reasoning-effort "$REASONING_EFFORT"
     --reasoning-budget 4096 \
     --reasoning-budget-message "... Considering the limited time by the user, I have to give the solution based on the thinking directly now."
 )
@@ -148,7 +149,7 @@ start_server() {
         # Check if list is empty
         if [[ -z "$models_list" ]]; then
             echo "Error: No models found in $models_config_file"
-            exit 1
+            return 1
         fi
 
         # Create an array for the select loop
@@ -249,8 +250,8 @@ start_server() {
     local jinja
 
     # check mandatory variables
-    required_var "spec_type" || { set_title "🦙 🔴 error $model_id"; exit 1; } 
-    required_var "quant" || { set_title "🦙 🔴 error $model_id"; exit 1; }
+    required_var "spec_type" || { set_title "🦙 🔴 error $model_id"; return 1; }
+    required_var "quant" || { set_title "🦙 🔴 error $model_id"; return 1; }
 
     # estrapolate Quantization parameters
     #check_var "quant"
@@ -278,7 +279,7 @@ start_server() {
     fi
 
     args+=(--model "$model_file")
-    if [[ -n "$alias" ]]; then
+    if [[ -n "${alias:-}" ]]; then
         args+=(--alias "$alias")
     else
         args+=(--alias "$model_id")
@@ -340,7 +341,7 @@ start_server() {
     fi
 
     # External draft model
-    if [[ -n "$draft_model" && "$draft_model" != "none" ]]; then
+    if [[ -n "${draft_model:-}" && "$draft_model" != "none" ]]; then
         local draft_model_path="$GGUF_FOLDER/$draft_model"
         if [[ ! -f "$draft_model_path" ]]; then
             echo -e "‼️ Draft model '$draft_model' file not found" >&2
@@ -355,8 +356,7 @@ start_server() {
 
     add_jinja_arg args "${jinja:-}" || { set_title "🦙 🔴 error $model_id"; return 1; }
 
-    #[[ "$QWEN_REASONING_EFFORT_MEDIUM" == "1" ]] && args+=(--chat-template-kwargs '{"reasoning_effort":"medium"}')
-    [[ -n "$QWEN_REASONING_EFFORT" ]] && args+=(--chat-template-kwargs "{\"reasoning_effort\": \"$QWEN_REASONING_EFFORT\"}")
+    [[ -n "$QWEN38_REASONING_EFFORT" ]] && args+=(--chat-template-kwargs "{\"reasoning_effort\": \"$QWEN38_REASONING_EFFORT\"}")
 
     echo >&2
     echo "=========================================================" >&2

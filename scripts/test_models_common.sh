@@ -4,8 +4,6 @@ source server_common.sh
 
 test_code_file="test_code.fs"
 
-set -euo pipefail
-
 # call the model with a pompt that check if the model supports OpenAI tools calling
 test_call() {
     debug_function "test_call"
@@ -98,7 +96,7 @@ print_test_call() {
 
     local note=""
 
-    [[ "$QWEN_REASONING_EFFORT_MEDIUM" == "1" && "$model" == Qwen3.8* ]] && note="R: medium"
+    [[ "${model:-}" == Qwen3.8* ]] && note="R: ${QWEN38_REASONING_EFFORT:-}"
 
     #[[ "$K_Q8_CACHE" == "1" ]] && note+=" K:q8_0"
     
@@ -127,7 +125,7 @@ llamacpp_run() {
 
     if [ -z "$prompt" ]; then
         echo "‼️ llamacpp_run_ called with empty prompt" >&2
-        exit 1
+        return 1
     fi
 
     # 1. Build the payload with your exact parameters (OpenAI compatible schema)
