@@ -1,14 +1,5 @@
 # shellcheck disable=SC2034
 
-# This file is sourced into the user's interactive shell. With errexit active
-# there, any failing command (for example a failed server start) would close
-# the whole terminal. Keep errexit off in interactive shells; scripts run
-# non-interactively keep their own settings. This must run before anything
-# that can fail.
-if [[ $- == *i* ]]; then
-    set +e
-fi
-
 source debug.sh
 
 ### Folder with the .gguf files
