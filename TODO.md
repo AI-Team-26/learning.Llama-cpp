@@ -3,6 +3,30 @@
 ## Backlog
 
 - Feature 8 | Unify the llama-server call of test and prod calls
+  ```
+   Unify llama-server arg building between server_common.sh:start_server() and start_server_prod.sh:start_server().
+
+   CONTEXT:
+   - Two complete duplicate implementations exist. start_server_prod.sh has its own TODO comment confirming this.
+   - Duplicated: base flags (~20), model sampling block (Swift/LFM/general), speculative handling, cache-type extraction, cache-reuse logic, launch command.
+   - _test_model() in Models optimization/*.md calls start_server with 10 positional args ($model $ctx_k $gpu_layers $cpu_moe $spec $draft_model $predict_token $jinja $batch $ubatch) but current signature
+ expects quant at $5 — this is Bug 19, fix together.
+
+   PLAN:
+   - [ ] Fix start_server() param alignment so positional args match _test_model callers (partial Bug 19)
+   - [ ] Extract helpers: build_base_args(), apply_model_sampling(), apply_speculative_args(), extract_cache_types()
+   - [ ] Refactor start_server() to use helpers; keep positional interface for backward compat
+   - [ ] Slim start_server_prod.sh: load YAML → set vars → delegate to unified start_server; delete duplicate args block
+   - [ ] Verify test_models_common.sh print_test_call still works
+
+   NOTES:
+   - Primary files: scripts/server_common.sh, scripts/start_server_prod.sh
+   - Other script files may also need updates if shared interfaces change (e.g. common.sh, test_models_common.sh)
+   - Keep Small Steps Protocol: max 10 files / 500 lines per commit
+   - Net line reduction expected via deduplication
+   - No behavior change for prod menu/select flow
+   - models_config.yaml keys map directly to variables used by start_server
+  ``` 
 
 ### Scripts robustness
 
