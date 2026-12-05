@@ -36,8 +36,9 @@ LIQUID_MIN_P=0.02
 LIQUID_DRAFT_P_MIN=0.2
 LIQUID_REPEAT_PENALTY=1.05
 
-QWEN_REASONING_EFFORT_MEDIUM=1
-#QWEN_REASONING_EFFORT_HIGH=1
+#QWEN_REASONING_EFFORT=""
+#QWEN_REASONING_EFFORT=medium
+QWEN_REASONING_EFFORT=high
 
 is_server_started() {
     local PROCESS_NAME="llama-server"   # Define the exact name of the executable to look for
@@ -292,7 +293,7 @@ start_server() {
     add_jinja_arg args "$jinja" || return 1
 
     # set specific model values
-    [[ "$QWEN_REASONING_EFFORT_MEDIUM" == "1" ]] && args+=(--chat-template-kwargs '{"reasoning_effort":"medium"}')
+    [[ -n "$QWEN_REASONING_EFFORT" ]] && args+=(--chat-template-kwargs '{"reasoning_effort":"$"$QWEN_REASONING_EFFORT""}')
 
     if [[ "$model_file" == *Swift* ]]; then
         debug "Apply SWIFT models values"
