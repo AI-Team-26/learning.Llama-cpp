@@ -5,6 +5,8 @@ Script for test models:
 
 # defaults
 
+set -euo pipefail
+
 ngram_values=none
 ple=none
 

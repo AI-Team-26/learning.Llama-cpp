@@ -91,6 +91,7 @@ args=(
     --reasoning-preserve \
 
     --reasoning on \
+    --reasoning-effort "$REASONING_EFFORT"
     --reasoning-budget 4096 \
     --reasoning-budget-message "... Considering the limited time by the user, I have to give the solution based on the thinking directly now."
 )
@@ -355,8 +356,7 @@ start_server() {
 
     add_jinja_arg args "${jinja:-}" || { set_title "🦙 🔴 error $model_id"; return 1; }
 
-    #[[ "$QWEN_REASONING_EFFORT_MEDIUM" == "1" ]] && args+=(--chat-template-kwargs '{"reasoning_effort":"medium"}')
-    [[ -n "$QWEN_REASONING_EFFORT" ]] && args+=(--chat-template-kwargs "{\"reasoning_effort\": \"$QWEN_REASONING_EFFORT\"}")
+    [[ -n "$QWEN38_REASONING_EFFORT" ]] && args+=(--chat-template-kwargs "{\"reasoning_effort\": \"$QWEN38_REASONING_EFFORT\"}")
 
     echo >&2
     echo "=========================================================" >&2
