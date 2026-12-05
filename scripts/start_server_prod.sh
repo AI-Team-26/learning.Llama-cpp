@@ -7,6 +7,14 @@
 source common.sh
 source server_common.sh
 
+# The prod menu function below takes over the start_server name, so keep the
+# unified launcher from server_common.sh reachable under another name.
+if ! declare -f start_server > /dev/null; then
+    echo "❌ server_common.sh did not define start_server" >&2
+    return 1
+fi
+eval "start_server_unified() $(declare -f start_server | tail -n +2)"
+
 models_config_file="models_config.yaml"
 
 # Set terminal window title
@@ -128,11 +136,11 @@ start_server() {
         ngram_values="$spec_ngram_simple_size_n/$spec_ngram_simple_size_m/$spec_ngram_simple_min_hits"
     fi
 
-    # Read by start_server() through dynamic scoping
-    alias="${alias:-$model_id}"
-    cache_reuse=64
+    # Read by start_server_unified() through dynamic scoping
+    local alias="${alias:-$model_id}"
+    local cache_reuse=64
 
-    start_server "$file" "$ctx_k" "$gpu_layers" "$cpu_moe" "${spec_type:-}" \
+    start_server_unified "$file" "$ctx_k" "$gpu_layers" "$cpu_moe" "${spec_type:-}" \
         "${draft_model:-none}" "$predict_token" "${jinja:-}" "$batch" "$ubatch" "${ple:-}"
     local rc=$?
 
