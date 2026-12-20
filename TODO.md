@@ -7,10 +7,6 @@
 - Bug 19 (remainder) | old 10-arg `_test_model` snippets in some `Models optimization/*.md` notes
   The unified `start_server` keeps the 13-arg order (quant at $5). A few historical md snippets still use the old 10-arg order (spec at $5). Decide whether to update those snippets or leave them as historical notes. Needs alex-piccione's call.
 
-- Bug 18 | curl health poll has no timeout
-  A server that accepts the connection but hangs blocks the wait loop past the 180 s budget.
-  Add `--max-time 2 --connect-timeout 1` in `is_server_healthy()` (scripts/server_common.sh).
-
 - Feature 15 | Fail fast on any fatal startup exit (generalizes the Bug 1 fix)
   The Bug 1 fix detects one log pattern; port already in use, missing DLL, CUDA init failure or a bad draft model still wait 180 s.
   Detect the process death (PID file / tasklist) instead of pattern-matching the log.
