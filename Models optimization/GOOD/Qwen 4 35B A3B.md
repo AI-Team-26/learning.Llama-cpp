@@ -24,7 +24,7 @@ Unsloth_IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf
 
 ```bash
 
-<<<<<<< Updated upstream
+
 # anik-jha
 model=anik-jha/Qwen4-35B-A3B-16GB-REAP50-UD-Q4_K_XL_anik-jha.gguf 
 ple=anik-jha/Qwen4-35B-A3B-ngram-table-IQ4_NL.gguf_file
@@ -36,7 +36,11 @@ spec=ngram-simple
 draft_model=none
 predict_token=1/2
 ngram_values=24/24
-=======
+
+
+
+# 
+
 model=jfish123/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
 ple=jfish123/Qwen4-35B-A3B-engram-IQ4_NL.gguf
 ctx_k=96
@@ -48,7 +52,7 @@ spec=ngram-simple
 draft_model=none
 predict_token=1/3
 ngram_values=32/32
->>>>>>> Stashed changes
+
 jinja=chat_template.jinja
 batch=2048
 ubatch=512

@@ -338,7 +338,7 @@ start_server() {
 
     [[ "$spec" != "none" ]] && args+=(--spec-type "$spec")
 
-    if [[ "$spec" == *draft-simple* || "$spec" == *ngram-simple* || "$spec" == *draft-dflash* || "$spec" == *draft-mtp* ]]; then
+    if [[ "$spec" == *draft-simple* || "$spec" == *ngram-simple* || "$spec" == *draft-dflash* || "$spec" == *draft-dflash2* || "$spec" == *draft-mtp* ]]; then
         local pred_min
         local pred_max
         # Split the string by '/'
@@ -399,7 +399,7 @@ start_server() {
         print_value "Speculative type" "ngram-simple (size_N: $spec_ngram_simple_size_n, size_M: $spec_ngram_simple_size_m, min_hits: $spec_ngram_simple_min_hits)"
     fi
 
-    if [[ "$spec" == *draft-dflash* ]]; then
+    if [[ "$spec" == *draft-dflash* || "$spec" == *draft-dflash2* ]]; then
 
         if [[ -z "$draft_model" ||  "$draft_model" == "none" ]]; then
             echo -e "‼️ draft_model has to be set with Speculative type DFlash" >&2
@@ -408,7 +408,7 @@ start_server() {
         
         args+=(--spec-draft-n-min "$pred_min")
         args+=(--spec-draft-n-max "$pred_max")
-        print_value "Speculative type" "draft-dflash (min: $pred_min, max: $pred_max)"
+        print_value "Speculative type" "$spec (min: $pred_min, max: $pred_max)"
     fi
 
     if [[ "$spec" == *ngram-mod* ]]; then
@@ -768,31 +768,63 @@ get_prediction_info() {
     local pred_infos=()
     local pred_accepted=()
 
+    # b12992
     ### draft-dflash
     #0.12.004.469 I common_speculative_impl_draft_dflash: adding speculative implementation 'draft-dflash'
     #0.12.004.484 I common_speculative_impl_draft_dflash: - n_max=4, n_min=1, p_min=0.20
     #0.12.004.486 I common_speculative_impl_draft_dflash: - block_size=8, mask_token_id=128756, n_extract=5, sample_from_anchor=true
     
-    local draft_dflash; draft_dflash=$(grep -E "I common_speculative_impl_draft_dflash: adding speculative implementation 'draft-dflash'" "$log" | tail -n 1)
+    #0.35.553.849 I common_speculative_impl_draft_dflash: adding speculative implementation 'draft-dflash2'
+    #0.35.553.869 I common_speculative_impl_draft_dflash: - n_max=3, n_min=1, p_min=0.40
+    #0.35.553.870 I common_speculative_impl_draft_dflash: - block_size=16, mask_token_id=201818, n_extract=5
+
+    #local draft_dflash; draft_dflash=$(grep -E "I common_speculative_impl_draft_dflash: adding speculative implementation 'draft-dflash'" "$log" | tail -n 1)
+    local draft_line;     draft_line=$(grep -E "I common_speculative_impl_draft_dflash: adding speculative implementation 'draft-dflash2?'" "$log" | tail -n 1)
     
-    if [[ -n "$draft_dflash" ]]; then
+    if [[ -n "$draft_line" ]]; then
+        local variant="DFlash"
+        local impl="draft-dflash"
+        if [[ "$draft_line" == *"'draft-dflash2'"* ]]; then
+            variant="DFlash2"
+            impl="draft-dflash2"
+        fi
+
         #0.12.004.484 I common_speculative_impl_draft_dflash: - n_max=4, n_min=1, p_min=0.20
-        local spec_line; spec_line=$(grep -E 'common_speculative_impl_draft_dflash:.*n_max=.*n_min=.*p_min=.*' "$log" | tail -n 1)
+        local spec_line; 
+        #spec_line=$(grep -E 'common_speculative_impl_draft_dflash:.*n_max=.*n_min=.*p_min=.*' "$log" | tail -n 1)
+        spec_line=$(grep -E 'common_speculative_impl_draft_dflash:.*n_max=[0-9]+.*n_min=[0-9]+' "$log" | tail -n 1)
+        
+        #if [[ -n "$spec_line" ]]; then
+        #    # p_min (min acceptance probability) is intentionally not extracted: compact cell shows only <n_min>/<n_max>
+        #    read -r n_max n_min < <(echo "$spec_line" | awk '
+        #            /.*/ {
+        #                split($0, a, /,|n_max=|n_min=|p_min=/)
+        #                print a[2], a[4]
+        #            }
+        #        ')
+        #    pred_types+=("DFlash")
+        #    pred_infos+=("$n_min/$n_max")
+        #    local rate; rate=$(get_spec_acceptance_rate "draft-dflash")
+        #    pred_accepted+=("${rate:--}")
+        #else
+        #    return_value "error" "found spec type 'DFlash' but failed to find its parameters'"
+        #    printf "ERROR: found spec type 'DFlash' but failed to find its parameters"
+        #    return 1
+        #fi
+
         if [[ -n "$spec_line" ]]; then
-            # p_min (min acceptance probability) is intentionally not extracted: compact cell shows only <n_min>/<n_max>
-            read -r n_max n_min < <(echo "$spec_line" | awk '
-                    /.*/ {
-                        split($0, a, /,|n_max=|n_min=|p_min=/)
-                        print a[2], a[4]
-                    }
-                ')
-            pred_types+=("DFlash")
-            pred_infos+=("$n_min/$n_max")
-            local rate; rate=$(get_spec_acceptance_rate "draft-dflash")
+            local n_max n_min
+            n_max=$(printf '%s\n' "$spec_line" | sed -n 's/.*n_max=\([0-9]\+\).*/\1/p')
+            n_min=$(printf '%s\n' "$spec_line" | sed -n 's/.*n_min=\([0-9]\+\).*/\1/p')
+
+            pred_types+=("$variant")
+            pred_infos+=("${n_min}/${n_max}")
+            local rate
+            rate=$(get_spec_acceptance_rate "$impl")
             pred_accepted+=("${rate:--}")
         else
-            return_value "error" "found spec type 'DFlash' but failed to find its parameters'"
-            printf "ERROR: found spec type 'DFlash' but failed to find its parameters"
+            return_value "error" "found spec type '$variant' but failed to find its parameters"
+            printf "ERROR: found spec type '%s' but failed to find its parameters\n" "$variant"
             return 1
         fi
     fi
