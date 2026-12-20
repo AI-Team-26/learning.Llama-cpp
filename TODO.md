@@ -7,9 +7,6 @@
 - Bug 19 (remainder) | old 10-arg `_test_model` snippets in some `Models optimization/*.md` notes
   The unified `start_server` keeps the 13-arg order (quant at $5). A few historical md snippets still use the old 10-arg order (spec at $5). Decide whether to update those snippets or leave them as historical notes. Needs alex-piccione's call.
 
-- Feature 15 | Fail fast on any fatal startup exit (generalizes the Bug 1 fix)
-  The Bug 1 fix detects one log pattern; port already in use, missing DLL, CUDA init failure or a bad draft model still wait 180 s.
-  Detect the process death (PID file / tasklist) instead of pattern-matching the log.
 
 - Feature 25 | Different temperature
   This is the suggested values for Qwen3.8 Unsloth models
@@ -57,6 +54,8 @@
   Tool support is detected but constrained decoding is untested; needed for reliable tool calls and JSON answers.
 
 ## Done
+
+- [feat/15_fail_fast_on_process_death] Feature 15 — fail fast when the llama-server PID dies, for any exit reason; log patterns kept only as fallback when no PID is known
 
 - [feat/44_feature8_unify_server_call] Feature 8 — prod server start delegates to the unified start_server(); Bug 19 global-model validation fixed (model param checked instead of `$model`)
 - [fix/42_bug30_shell_crash] Bug 30 — a failed server start no longer closes the user's shell (no errexit leak, no `exit` in sourced functions)
