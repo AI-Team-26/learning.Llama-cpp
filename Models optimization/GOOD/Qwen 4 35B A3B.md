@@ -24,6 +24,7 @@ Unsloth_IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf
 
 ```bash
 
+<<<<<<< Updated upstream
 # anik-jha
 model=anik-jha/Qwen4-35B-A3B-16GB-REAP50-UD-Q4_K_XL_anik-jha.gguf 
 ple=anik-jha/Qwen4-35B-A3B-ngram-table-IQ4_NL.gguf_file
@@ -35,6 +36,19 @@ spec=ngram-simple
 draft_model=none
 predict_token=1/2
 ngram_values=24/24
+=======
+model=jfish123/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+ple=jfish123/Qwen4-35B-A3B-engram-IQ4_NL.gguf
+ctx_k=96
+gpu_layers=99
+cpu_moe=0
+quant=q4_0
+#spec=draft-mtp,ngram-simple
+spec=ngram-simple
+draft_model=none
+predict_token=1/3
+ngram_values=32/32
+>>>>>>> Stashed changes
 jinja=chat_template.jinja
 batch=2048
 ubatch=512
@@ -97,6 +111,7 @@ _test_model
 |  65 t/s |  96 k |   0 | 42/42 | 12.5 | 10.3/0.1  | q8_0 (q8_0) |   1200 |  19s | 93% = N-gram 24/24/1 (100%)                  | 2048/1024 |                   |
 |  53 t/s |  96 k |   0 | 42/42 | 12.5 | 10.3/0.1  | q8_0 (q8_0) |   1217 |  22s | --                                           | 2048/1024 |                   |
 |  54 t/s |  64 k |   0 | 42/42 | 11.4 | 10.3/0.0  | q4_0 (q4_0) |   1151 |  22s | --                                           |  1024/512 |                   |
+|  32 t/s |  96 k |   0 | 42/42 | 12.8 | 10.8/0.0  | q4_0 (q4_0) |   1161 |  36s | 78% = MTP 1/3 (96%) N-gram 32/32/1 (100%)    |  2048/512 |                   |
 
 
 
