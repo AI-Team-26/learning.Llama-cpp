@@ -11,6 +11,8 @@ LLAMA_BINS_FOLDER="${LLAMACPP:?LLAMACPP environment variable is not set}"
 
 SERVER_PORT=8001
 SERVER_LOG=logs/llama_server.log
+## PID of the llama-server started by start_server_unified; empty when unknown
+SERVER_PID=""
 
 ## How long to wait for llama-server to become ready before giving up
 SERVER_START_TIMEOUT_S="${SERVER_START_TIMEOUT_S:-180}"

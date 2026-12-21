@@ -454,29 +454,13 @@ start_server_unified() {
     # clean log
     echo "" > $SERVER_LOG
 
-    # Start the server and suppress the initial PID notificatoion 
-    #{ "$LLAMA_BINS_FOLDER/llama-server.exe" "${args[@]}" \
-    #    > logs/llama_server.log 2>&1 & } >/dev/null
-
-    ("$LLAMA_BINS_FOLDER/llama-server.exe" "${args[@]}" \
-        > $SERVER_LOG 2>&1 & ) >/dev/null
-
-
-    # from Git Bash, assuming LLAMA_BINS_FOLDER=/c/Path/To/Llama
-    #cmd.exe /c start "" /MIN "C:\Path\To\Llama\llama-server.exe" arg1 arg2
-    #cmd /c "start /B /MIN \"\" \"$LLAMA_BINS_FOLDER/llama-server.exe\" ${args[@]} > $SERVER_LOG 2>&1 "
-
-    #echo "Start the server........................"
-
-    # start /B "" : this start a process detached from calling process with a empty title
-    #start /B "" "$LLAMA_BINS_FOLDER/llama-server.exe" "${args[@]}" > $SERVER_LOG 2>&1
-
-    #local SERVER_PID=$!
-    #wait "$SERVER_PID" 2>/dev/null
-
-    # Disown the background job immediately. 
-    # This prevents Bash from printing "[x] Exit 1" when the launcher finishes.
-    #disown
+    # Start the server in the background and keep its PID: wait_for_server_ready()
+    # uses it to fail fast when the process exits for any reason.
+    # TODO: on Git Bash the PID is an MSYS PID; if kill -0 proves unreliable there,
+    # fall back to checking tasklist for llama-server.exe instead.
+    "$LLAMA_BINS_FOLDER/llama-server.exe" "${args[@]}" > "$SERVER_LOG" 2>&1 &
+    SERVER_PID=$!
+    disown "$SERVER_PID" 2>/dev/null || true
 
     # Wait for the server to come alive (up to SERVER_START_TIMEOUT_S)
     wait_for_server_ready
@@ -489,7 +473,18 @@ is_server_healthy() {
 }
 
 
+## Return 0 only when a known SERVER_PID is no longer running.
+# Returns 1 when the process is alive or when no PID is known, so callers
+# never fail fast on a guess. Any exit reason counts: bad argument, port
+# already in use, missing DLL, CUDA failure, bad draft model, and so on.
+server_process_died() {
+    [[ -n "${SERVER_PID:-}" && "$SERVER_PID" =~ ^[0-9]+$ ]] || return 1
+    ! kill -0 "$SERVER_PID" 2>/dev/null
+}
+
+
 ## Return 0 when the server log contains a fatal startup error, 1 otherwise.
+# Fallback for when no PID is known; the PID check above covers every exit.
 # The helper functions keep the fatal-pattern lists in one place.
 check_startup_error() {
     [[ -f "$SERVER_LOG" ]] || return 1
@@ -505,8 +500,9 @@ check_startup_error() {
 
 
 ## Wait until the server answers on /health, polling every SERVER_START_POLL_INTERVAL_S.
-# The server log is inspected on every tick, so a fatal startup error is reported
-# as soon as it appears instead of after the whole timeout.
+# Fails fast as soon as the server process dies, whatever the reason, instead
+# of waiting for the whole timeout. When no PID is known, the server log is
+# inspected on every tick as a fallback.
 # Prints "error=Failed to start model" on stdout and returns 1 when the server
 # cannot start. Timeout and poll interval must be positive integers. Callers own
 # the terminal title.
@@ -523,12 +519,20 @@ wait_for_server_ready() {
 
     echo -n "Waiting for llama-server to load model..." >&2
     for (( tick = 1; tick <= max_ticks; tick++ )); do
+        if server_process_died; then
+            echo " ❌ llama-server exited (PID $SERVER_PID)" >&2
+            [[ -f "$SERVER_LOG" ]] && tail -n 20 "$SERVER_LOG" >&2
+            printf '❌ ERROR: Failed to start model\n' >&2
+            printf 'error=Failed to start model\n'
+            return 1
+        fi
+
         if is_server_healthy; then
             echo " 🚀 Ready!" >&2
             return 0
         fi
 
-        if check_startup_error; then
+        if [[ -z "${SERVER_PID:-}" ]] && check_startup_error; then
             printf '❌ ERROR: Failed to start model\n' >&2
             printf 'error=Failed to start model\n'
             return 1
