@@ -4,10 +4,6 @@
 
 ### Scripts robustness
 
-- Bug 19 (remainder) | old 10-arg `_test_model` snippets in some `Models optimization/*.md` notes
-  The unified `start_server` keeps the 13-arg order (quant at $5). A few historical md snippets still use the old 10-arg order (spec at $5). Decide whether to update those snippets or leave them as historical notes. Needs alex-piccione's call.
-
-
 - Feature 25 | Different temperature
   This is the suggested values for Qwen3.8 Unsloth models
   Thinking Mode: temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0, repetition_penalty=1.0
@@ -58,6 +54,7 @@
 - [feat/15_fail_fast_on_process_death] Feature 15 — fail fast when the llama-server PID dies, for any exit reason; log patterns kept only as fallback when no PID is known
 
 - [feat/44_feature8_unify_server_call] Feature 8 — prod server start delegates to the unified start_server(); Bug 19 global-model validation fixed (model param checked instead of `$model`)
+- [feat/43_feature8_unify_server_call] Feature 8 follow-up — server flag building split into helpers; prod config path quoted; duplicated test script removed from slow README
 - [fix/42_bug30_shell_crash] Bug 30 — a failed server start no longer closes the user's shell (no errexit leak, no `exit` in sourced functions)
 - [fix/41_bug26_unknown_architecture] Bug 26 — detect "unknown model architecture" errors and fail fast instead of waiting for timeout
 - [feat/40_feature28_jinja_template_file] Feature 28 — `jinja` also accepts a chat template file inside `$GGUF_FOLDER` (`--chat-template-file`)
