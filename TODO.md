@@ -9,9 +9,6 @@
 
 ### llama.cpp server API (untapped endpoints)
 
-- Feature 18 | Use /props instead of parsing the server log
-  GET /props returns n_ctx, model path, chat template and default sampling exactly; replace the regex scraping in extract_info_from_server_log() (scripts/server_common.sh).
-
 - Feature 19 | Read speculative stats from /slots
   /slots is enabled by default; per-slot draft acceptance and ctx usage beat scraping `tg_3s`-style log lines (see Feature 7.2).
 
@@ -20,6 +17,7 @@
 
 - Feature 21 | Pre-flight context check with /tokenize
   20+ ctx_k variants in scripts/models_config.yaml and nothing verifies that a prompt (system + tools) fits; tokenize before the run and fail early.
+  Read the exact n_ctx from GET /props (`default_generation_settings.n_ctx`) instead of grepping the server log.
 
 - Feature 22 | Validate `jinja: 1` models with /apply-template
   Pre-flight render of the chat template per model, before launching a full run.
@@ -49,6 +47,8 @@
   Then re-measure `Models optimization/GOOD/Qwen 4 35B A3B.md`.
 
 ## Done
+
+- [dropped] Feature 18 — /props only exposes n_ctx and n_ctx_train of the 9 values extract_info_from_server_log() reads; the rest must stay on the log
 
 - [feat/49_feature25_qwen38_sampling] Feature 25 — Qwen3.8-27B sampling preset (Unsloth thinking-mode values), `--presence-penalty` flag, and the same preset logic in ArgBuilder
 
