@@ -81,7 +81,7 @@ models:
     spec_draft_n_min: 1
     spec_draft_n_max: 4
     batch: 1024
-    ubatch=: 512
+    ubatch: 512
     jinja: 1
 
   Qwen3.8-27B-IQ4_XS_[byteshape]_[64k]:
