@@ -9,9 +9,6 @@ source server_common.sh
 
 models_config_file="models_config.yaml"
 
-# start_server_unified (from server_common.sh) launches the server.
-# The start_server() below is the production model menu; it calls start_server_unified.
-
 # Set terminal window title
 set_title() {
     printf '\033]2;%s\007' "$1"
@@ -82,8 +79,8 @@ start_server() {
 
     # Dynamically load variables
     # This loop reads every key from the YAML and creates a bash variable with that name
-    for key in $(yq ".models[\"$model_id\"] | keys | .[]" $models_config_file); do
-        val=$(yq ".models[\"$model_id\"].$key" $models_config_file)
+    for key in $(yq ".models[\"$model_id\"] | keys | .[]" "$models_config_file"); do
+        val=$(yq ".models[\"$model_id\"].$key" "$models_config_file")
         print_value "$key" "$val"
         declare "$key=$val"
     done
