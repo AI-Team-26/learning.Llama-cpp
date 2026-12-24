@@ -2,7 +2,6 @@ models:
 
 ### Extra
 
-
   Qwen3.5-9B-Claude-Code-Q5_K_M_[emperoai]_64k:
     file: Qwen3.5-9B-Claude-Code-Q5_K_M_emperoai.gguf
     ctx_k: 64
@@ -17,91 +16,31 @@ models:
     spec_ngram_simple_min_hits: 1
     jinja: 1
 
-  RVN-IQ4_XS_[observerx]_64k:
-    note: "Uncensored"
-    file: RVN-IQ4_XS-multilingual_observerx.gguf
-    ctx_k: 64
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q8_0/q4_0
-    batch: 1024
-    ubatch: 512
-    spec_type: draft-mtp,ngram-simple
-    spec_draft_n_min: 1
-    spec_draft_n_max: 3
-    spec_ngram_simple_size_n: 16
-    spec_ngram_simple_size_m: 16
-    spec_ngram_simple_min_hits: 1
-    jinja: 1
 
-  RVN-IQ4_XS-multilingual-mtp_56k:
-    note: "Uncensored"
-    file: RVN-IQ4_XS-multilingual-mtp.gguf
-    ctx_k: 56
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q8_0/q4_0
-    batch: 1024
-    ubatch: 512
-    spec_type: draft-mtp,ngram-simple
-    spec_draft_n_min: 1
-    spec_draft_n_max: 3
-    spec_ngram_simple_size_n: 16
-    spec_ngram_simple_size_m: 16
-    spec_ngram_simple_min_hits: 1
-    jinja: 1    
+### Qwen 4 35B ###
 
-
-### Qwen 3.8 27B | Q4 ###
-
-  Qwen3.8_27B_UD-IQ4_XS_[Unsloth]_Q8_Q4_[52k]:
-    note: "🥇"
-    file: Qwen3.8-27B-UD-IQ4_XS_unsloth.gguf
-    ctx_k: 52
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q8_0/q4_0
-    batch: 1024
-    ubatch: 512
-    spec_type: draft-mtp
-    spec_draft_n_min: 1
-    spec_draft_n_max: 2
-    jinja: 0
-
-  Qwen3.8_27B_UD-IQ4_XS_[Unsloth]_Q8_Q4_[48k]_ngram:
-    note: "🥇"
-    file: Qwen3.8-27B-UD-IQ4_XS_unsloth.gguf
-    ctx_k: 48
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q8_0/q4_0
-    batch: 1024
-    ubatch: 512
-    spec_type: draft-mtp,ngram-simple
-    spec_draft_n_min: 1
-    spec_draft_n_max: 3
-    spec_ngram_simple_size_n: 24
-    spec_ngram_simple_size_m: 24
-    spec_ngram_simple_min_hits: 1
-    jinja: 0
-
-
-  Qwen3.8_27B_UD-IQ4_XS_[Unsloth]_Q4_Q4_[64k]_ngram:
-    note: "🥇"
-    file: Qwen3.8-27B-UD-IQ4_XS_unsloth.gguf
+  Qwen4-35B-A3B-UD-IQ2_XXS_[jfish]_64k:
+    file: Qwen4-35B-A3B-UD-IQ2_XXS.gguf
+    ple: Qwen4-35B-A3B-engram-IQ4_NL.gguf
+    #draft_model=: none
     ctx_k: 64
     gpu_layers: 99
     cpu_moe: 0
     quant: q4_0
-    batch: 1024
-    ubatch: 512
-    spec_type: draft-mtp,ngram-simple
-    spec_draft_n_min: 1
-    spec_draft_n_max: 3
-    spec_ngram_simple_size_n: 24
-    spec_ngram_simple_size_m: 24
+    #spec=draft-mtp,ngram-simple
+    spec_type: ngram-simple
+    spec_ngram_simple_size_n: 32
+    spec_ngram_simple_size_m: 32
     spec_ngram_simple_min_hits: 1
-    jinja: 0
+    jinja: chat_template.jinja
+    batch: 2048
+    ubatch: 512
+   
+
+
+
+### Qwen 3.8 27B | Q4 ###
+
 
   Qwen3.8-27B-i1-IQ4_XS-GGUF-Smaller_[jrell]_Q8_Q8_[56k]:
     file: Qwen3.8-27B-i1-IQ4_XS-GGUF-Smaller_jrell.gguf
@@ -116,21 +55,33 @@ models:
     spec_draft_n_max: 2
     jinja: 0
 
-  Qwen3.8-27B-ASCII-Condensed-IQ4_XS-3_[troed]_[64k]_ngram:
+  Qwen3.8-27B-ASCII-Condensed-IQ4_XS-3_[troed]_[72k]_ngram:
     file: Qwen3.8-27B-ASCII-Condensed-IQ4_XS-3.84bpw_troed.gguf
     draft_model: Qwen3.8-27B-ASCII-Condensed-DFlash2-Q2_K_S-MIX_troed.gguf
+    ctx_k: 72
+    gpu_layers: 99
+    cpu_moe: 0
+    quant: q8_0
+    batch: 1024
+    ubatch: 512
+    spec_type: draft-dflash2
+    spec_draft_n_min: 1
+    #spec_draft_n_max: 6
+    spec_draft_n_max: 3
+    jinja: 1
+
+  Qwen3.6-27B-Fable-Fus-711-UnHeretic-NM-DAU-NEO-MAX-NEO-LOW-MTP-IQ4_XS_[davidau]_64k:
+    file: Qwen3.6-27B-Fable-Fus-711-UnHeretic-NM-DAU-NEO-MAX-NEO-LOW-MTP-IQ4_XS_davidau.gguf
     ctx_k: 64
     gpu_layers: 99
     cpu_moe: 0
     quant: q8_0/q4_0
-    batch: 1024
-    ubatch: 512
-    spec_type: draft-dflash,ngram-simple
+    spec_type: draft-mtp
+    draft_model: none
     spec_draft_n_min: 1
     spec_draft_n_max: 4
-    spec_ngram_simple_size_n: 24
-    spec_ngram_simple_size_m: 24
-    spec_ngram_simple_min_hits: 1
+    batch: 1024
+    ubatch: 512
     jinja: 1
 
   Qwen3.8-27B-IQ4_XS_[byteshape]_[64k]:
@@ -165,21 +116,21 @@ models:
     spec_ngram_simple_min_hits: 1
     jinja: 1
 
-  Qwen3.8-27B-abliterated-UD-IQ4_XS_(huihui)_[56k]:
+  Qwen3.8-27B-abliterated-UD-IQ4_XS_(huihui)_[60k]:
     file: Qwen3.8-27B-abliterated-UD-IQ4_XS_huihui.gguf
-    ctx_k: 56
+    ctx_k: 60
     gpu_layers: 99
     cpu_moe: 0
     quant: q4_0
     batch: 1024
     ubatch: 256
-    spec_type: draft-mtp,ngram-simple
+    spec_type: draft-mtp
     spec_draft_n_min: 1
-    spec_draft_n_max: 3
+    spec_draft_n_max: 4
     spec_ngram_simple_size_n: 16
     spec_ngram_simple_size_m: 16
     spec_ngram_simple_min_hits: 1
-    jinja: 0
+    jinja: 1
 
   Qwen3.8-27B-ZB4.00-MIN-v5-IQ4_XS_(tooltd)_[64k]:
     file: Qwen3.8-27B-ZB4.00-MIN-v5-IQ4_XS_tooltd.gguf
@@ -270,19 +221,6 @@ models:
     quant: q8_0/q4_0
     batch: 1024
     ubatch: 512
-    spec_type: draft-mtp
-    spec_draft_n_min: 1
-    spec_draft_n_max: 4
-    jinja: 1
-
-  Qwen3.8-27B-IQ3_S_[ista]_[64k]_ngram:
-    file: Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp_ista.gguf
-    ctx_k: 64
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q8_0/q4_0
-    batch: 1024
-    ubatch: 512
     spec_type: draft-mtp,ngram-simple
     spec_draft_n_min: 1
     spec_draft_n_max: 4
@@ -337,37 +275,38 @@ models:
     spec_draft_n_max: 4
     jinja: 0
 
+### Muse Glimmer ###
+
+  Muse-Glimmer-1.5-30B-UD-IQ3_M_(unsloth)_64k:
+    file: Muse-Glimmer-1.5-30B-UD-IQ3_M_unsloth.gguf
+    draft_model: dflash-Muse-Glimmer-1.5-30B-Q4_K_M_unsloth.gguf
+    quant: q4_0
+    ctx_k: 64
+    gpu_layers: 99
+    cpu_moe: 3
+    batch: 2048
+    ubatch: 512
+    spec_type: draft-dflash2
+    spec_draft_n_min: 1
+    spec_draft_n_max: 4
+    jinja: 1
+    pi_agent_model: >
+      { 
+         "_test": "???",
+         "_speed": "??? t/s",
+          "id": "Muse-Glimmer-1.5-30B-UD-IQ3_M_unsloth.gguf",
+          "name": "Muse-Glimmer 1.5 30B UD-IQ3_M (by unsloth) 64k",
+          "contextWindow": 65536,
+          "maxTokens": 8192,
+          "reasoning": true,
+          "input": [ "text" ]
+      },
 
 ### Swift | Q4 ###
 
 ### Swift | Q3 ###
 
 ### North Mini Code ###
-
-  North-Mini-Code-1.0-UD-IQ4_XS_[Unsloth]_Q8_Q8_[64k]:
-    file: North-Mini-Code-1.0-UD-IQ4_XS_unsloth.gguf
-    note: ...
-    ctx_k: 64
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q8_0
-    batch : 2048
-    ubatch: 512
-    spec_type: none
-
-  North-Mini-Code-1.0-UD-IQ4_XS_[unsloth]_ngram_64:
-    file: North-Mini-Code-1.0-UD-IQ4_XS_unsloth.gguf
-    note: ...
-    ctx_k: 64
-    gpu_layers: 99
-    cpu_moe: 0
-    quant: q8_0
-    batch : 2048
-    ubatch: 512
-    spec_type: ngram-simple
-    spec_ngram_simple_size_n: 8
-    spec_ngram_simple_size_m: 8
-    spec_ngram_simple_min_hits: 1
 
 
 # Qwen 3.6 27B

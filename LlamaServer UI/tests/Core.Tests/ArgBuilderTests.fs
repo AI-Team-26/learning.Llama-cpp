@@ -4,7 +4,25 @@ open NUnit.Framework
 open Swensen.Unquote
 open LlamaServerCore
 
-let fixedArgs port =
+let generalSampling =
+    [ "--temperature"; "0.3"
+      "--top-k"; "20"
+      "--top-p"; "0.85"
+      "--min-p"; "0.02"
+      "--spec-draft-p-min"; "0.4"
+      "--repeat-penalty"; "1.10" ]
+
+// Qwen3.8-27B (Unsloth) recommended values, thinking mode
+let qwen38Sampling =
+    [ "--temperature"; "1.0"
+      "--top-k"; "20"
+      "--top-p"; "0.95"
+      "--min-p"; "0.0"
+      "--spec-draft-p-min"; "0.4"
+      "--repeat-penalty"; "1.0"
+      "--presence-penalty"; "0.0" ]
+
+let fixedArgs port sampling =
     [ "--host"; "127.0.0.1"
       "--port"; string port
       "--cors-origins"; "http://host.docker.internal:8001"
@@ -20,22 +38,17 @@ let fixedArgs port =
       "--agent"
       "--cache-reuse"; "64"
       "--ctx-checkpoints"; "4"
-      "--checkpoint-min-step"; "4096"
-      "--spec-draft-p-min"; "0.4"
-      "--log-verbosity"; "4"
-      "--samplers"; "penalties;dry;top_k;top_p;min_p;temperature"
-      "--temperature"; "0.3"
-      "--top-k"; "20"
-      "--top-p"; "0.85"
-      "--min-p"; "0.02"
-      "--repeat-penalty"; "1.10"
-      "--repeat-last-n"; "512"
-      "--reasoning-preserve"
-      "--reasoning"; "on"
-      "--reasoning-effort"; "medium"
-      "--reasoning-budget"; "4096"
-      "--reasoning-budget-message"; "... Considering the limited time by the user, I have to give the solution based on the thinking directly now."
-      "--chat-template-kwargs"; "{\"reasoning_effort\": \"medium\"}" ]
+      "--checkpoint-min-step"; "4096" ]
+    @ sampling
+    @ [ "--log-verbosity"; "4"
+        "--samplers"; "penalties;dry;top_k;top_p;min_p;temperature"
+        "--repeat-last-n"; "512"
+        "--reasoning-preserve"
+        "--reasoning"; "on"
+        "--reasoning-effort"; "medium"
+        "--reasoning-budget"; "4096"
+        "--reasoning-budget-message"; "... Considering the limited time by the user, I have to give the solution based on the thinking directly now."
+        "--chat-template-kwargs"; "{\"reasoning_effort\": \"medium\"}" ]
 
 let expectArgError (f: unit -> unit) =
     Assert.Throws<ArgBuildException>(System.Action f)
@@ -55,7 +68,7 @@ let ``draft-mtp model produces exact expected args`` () =
     modelConfig.SpecDraftNMax <- 4
     modelConfig.Jinja <- "0"
     let expected =
-        fixedArgs 8001
+        fixedArgs 8001 qwen38Sampling
         @ [ "--cache-type-k"; "q4_0"
             "--cache-type-v"; "q4_0"
             "--cache-type-k-draft"; "q4_0"
@@ -94,7 +107,7 @@ let ``ngram-simple model with all options produces exact expected args`` () =
     modelConfig.DraftModel <- "mtp-draft.gguf"
     modelConfig.Jinja <- "1"
     let expected =
-        fixedArgs 8001
+        fixedArgs 8001 generalSampling
         @ [ "--cache-type-k"; "q8_0"
             "--cache-type-v"; "q8_0"
             "--cache-type-k-draft"; "q4_0"

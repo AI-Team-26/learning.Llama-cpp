@@ -10,8 +10,9 @@ public sealed class ArgBuildException : Exception
 // with --dry-run and compares the result, so a flag changed on one side fails the tests.
 public static class ServerArgs
 {
-    // Values from scripts/common.sh and scripts/server_common.sh
-    public static IReadOnlyList<string> FixedArgs(int port) => new[]
+    // Values from scripts/common.sh and scripts/server_common.sh.
+    // The model file name picks the sampling preset, so FixedArgs takes it.
+    public static IReadOnlyList<string> FixedArgs(int port, string modelFile) => new[]
     {
         "--host", "127.0.0.1",
         "--port", port.ToString(),
@@ -29,15 +30,12 @@ public static class ServerArgs
         "--cache-reuse", "64",
         "--ctx-checkpoints", "4",
         "--checkpoint-min-step", "4096",
-        // general model values; the script uses other values for Swift and LFM models
-        "--spec-draft-p-min", "0.4",
+    }
+    .Concat(SamplingArgs(modelFile))
+    .Concat(new[]
+    {
         "--log-verbosity", "4",
         "--samplers", "penalties;dry;top_k;top_p;min_p;temperature",
-        "--temperature", "0.3",
-        "--top-k", "20",
-        "--top-p", "0.85",
-        "--min-p", "0.02",
-        "--repeat-penalty", "1.10",
         "--repeat-last-n", "512",
         "--reasoning-preserve",
         "--reasoning", "on",
@@ -45,13 +43,30 @@ public static class ServerArgs
         "--reasoning-budget", "4096",
         "--reasoning-budget-message", ReasoningBudgetMessage,
         "--chat-template-kwargs", "{\"reasoning_effort\": \"medium\"}",
-    };
+    })
+    .ToList();
+
+    // Sampling values by model family, same preset list as apply_model_sampling() in scripts/server_common.sh.
+    // The GGUF file name picks the preset.
+    private static IReadOnlyList<string> SamplingArgs(string modelFile)
+    {
+        if (modelFile.Contains("Swift"))
+            return new[] { "--temperature", "1", "--top-k", "20", "--top-p", "0.95", "--min-p", "0", "--spec-draft-p-min", "0.0", "--repeat-penalty", "1.0" };
+        if (modelFile.Contains("LFM"))
+            return new[] { "--temperature", "0.1", "--top-k", "50", "--top-p", "0.85", "--min-p", "0.02", "--spec-draft-p-min", "0.2", "--repeat-penalty", "1.05" };
+        // Qwen3.8-27B (Unsloth) recommended values, thinking mode
+        if (modelFile.Contains("Qwen3.8-27B"))
+            return new[] { "--temperature", "1.0", "--top-k", "20", "--top-p", "0.95", "--min-p", "0.0", "--spec-draft-p-min", "0.4", "--repeat-penalty", "1.0", "--presence-penalty", "0.0" };
+        // not used yet: no Qwen4-35B-A3B model in models_config.yaml and no sampling values measured
+        return new[] { "--temperature", "0.3", "--top-k", "20", "--top-p", "0.85", "--min-p", "0.02", "--spec-draft-p-min", "0.4", "--repeat-penalty", "1.10" };
+    }
+
     private const string ReasoningBudgetMessage =
         "... Considering the limited time by the user, I have to give the solution based on the thinking directly now.";
 
     public static IReadOnlyList<string> Build(string modelId, int port, ModelConfig modelConfig, string ggufFolder)
     {
-        var args = new List<string>(FixedArgs(port));
+        var args = new List<string>(FixedArgs(port, modelConfig.File));
 
         if (string.IsNullOrEmpty(modelConfig.Quant))
             throw new ArgBuildException("Variable \"quant\" is missing!");
@@ -108,9 +123,8 @@ public static class ServerArgs
             RequireArg(args, modelConfig.SpecDraftNMax, "spec_draft_n_max", "--spec-draft-n-max");
         }
 
-        // TODO: the script uses other sampling values for Swift and LFM models,
-        // accepts ubatch "auto"/0/-1 as batch/2, and falls back to spec_draft_n_min/max
-        // when the ngram sizes are missing. ArgBuilder does not handle those yet.
+        // TODO: the script accepts ubatch "auto"/0/-1 as batch/2 and falls back
+        // to spec_draft_n_min/max when the ngram sizes are missing. ArgBuilder does not handle that yet.
         if (specType.Contains("ngram-simple"))
         {
             RequireArg(args, modelConfig.SpecNgramSimpleSizeN, "spec_ngram_simple_size_n", "--spec-ngram-simple-size-n");
