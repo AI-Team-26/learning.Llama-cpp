@@ -2,7 +2,7 @@
 
 # Usage: 
 # Use a subshell to temporary access source file (avoiding override functions)
-# (source "$LLAMACPP_SCRIPTS_DIRECTORY/start_server_prod.sh"; start_server)
+# (source "$LLAMACPP_SCRIPTS_DIRECTORY/start_server_prod.sh"; start_server [--dry-run] [model_id])
 
 source common.sh
 source server_common.sh
@@ -10,8 +10,9 @@ source server_common.sh
 models_config_file="models_config.yaml"
 
 # Set terminal window title
+# Printed on stderr so stdout only carries data (see the --dry-run output)
 set_title() {
-    printf '\033]2;%s\007' "$1"
+    printf '\033]2;%s\007' "$1" >&2
 }
 
 if [[ ! -f "$models_config_file" ]]; then
@@ -20,7 +21,14 @@ if [[ ! -f "$models_config_file" ]]; then
 fi
 
 start_server() {
+    # --dry-run prints the llama-server arguments from start_server_unified and exits without starting a server
+    local dry_run=0
+    if [[ "${1:-}" == "--dry-run" ]]; then
+        dry_run=1
+        shift
+    fi
     local model_id="${1:-}"
+    DRY_RUN=$dry_run
 
     set_title "🦙 🟡 starting"
 
