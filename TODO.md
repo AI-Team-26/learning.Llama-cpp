@@ -56,12 +56,16 @@
 ### Qwen4 35B models
 
 - Feature 29 | Qwen4 35B models need `-ot per_layer_token_embd=CPU` and `--lazy-mode auto`
-  Models: [Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF](https://huggingface.co/Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF) and
-  [tmiland/Qwen4-35B-A3B-REAP-GGUF](https://huggingface.co/tmiland/Qwen4-35B-A3B-REAP-GGUF).
-  Both ship the Qwen4 engram table (`per_layer_token_embd`, ~11.5 GB) as a second GGUF shard, loaded with `--ple`.
+  Models:
+  - [Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF](https://huggingface.co/Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF) — 11.9 GB weights + 11.5 GB IQ4_NL engram
+  - [tmiland/Qwen4-35B-A3B-REAP-GGUF](https://huggingface.co/tmiland/Qwen4-35B-A3B-REAP-GGUF) — REAP, 128 of 256 experts kept
+  - [HauhauCS/Qwen4-35B-A3B-Uncensored-HauhauCS-Balanced](https://huggingface.co/HauhauCS/Qwen4-35B-A3B-Uncensored-HauhauCS-Balanced) — uncensored, engram at Q8_0 (21.76 GB)
+
+  Every model ships the Qwen4 engram table (`per_layer_token_embd`) as a second GGUF shard, loaded with `--ple`.
   Without `-ot per_layer_token_embd=CPU` llama.cpp tries to keep that table on the GPU, so the model does not fit in 16 GB VRAM.
   `--lazy-mode auto` reads the rows of the table from disk on demand (it needs `--load-mode mmap`, which we already pass).
   It is the llama.cpp default: only tensors larger than 4 GiB are read lazily, so it costs little RAM. We pass it explicitly.
+  The engram shard can be swapped: any Qwen4 engram table works, so a small IQ4_NL shard (11.5 GB) can replace the 21.76 GB Q8_0 one.
   Today none of these flags exist in `scripts/server_common.sh` (`start_server_unified`), `scripts/start_server_prod.sh` + `models_config.yaml`,
   or the UI (`LlamaServer UI/src/Core/ModelConfig.cs`, `ArgBuilder.cs`).
   Add two optional YAML keys, for example `override_tensor: per_layer_token_embd=CPU` and `lazy_mode: auto`.
