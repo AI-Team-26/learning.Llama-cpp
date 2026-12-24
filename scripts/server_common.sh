@@ -61,7 +61,7 @@ server_info() {
 get_current_model() {
     local command; command=$(server_info)
     if [[ -z "$command" ]]; then
-        echo "model= alia="
+        echo "model= alias="
         return
     fi
     local model_path; model_path=$(echo "$command" | grep -- '--model' | awk '{print $2}')

@@ -1,14 +1,15 @@
 # Qwen 3.6 27B
 
-| File                                                    | GB   | Result                                      |
-|---------------------------------------------------------|------|---------------------------------------------|
-| Qwen3.6-27B-Cerebellum-v5-Q2_K_deucebucket.gguf         |      |✔️ Slow but fixed the TEST 01 very quickly  |
-| Qwen3.6-27B-IQ4_XS_unsloth.gguf                         |      |❌ 16 t/s                                   |
-| Qwen3.6-27B-Q4_K_M_unsloth.gguf                         |      |❌ too slow                                 |
-| Qwen3.6-27B-Esper3.1.Q4_K_M_mr_radermacher.gguf         |      |❌ too slow                                 |
-| Qwen3.6-27B-Claude-Mythos-Distilled.Q4_K_M_chatqaq.gguf |      |❌ too slow                                 |
-| Qwen3.6-27B-Bedrock-13.26GB_enginetown.gguf             |      |❌ 1500 tokens (90s) for the test           | 
-| Qwen3.6-27B-Esper3.1.Q4_K_M_mradermacher.gguf           | 15.4 |❌ too slow                                 |             
+| File                                                       | GB   | Result                                      |
+|------------------------------------------------------------|------|---------------------------------------------|
+| Qwen3.6-27B-Cerebellum-v5-Q2_K_deucebucket.gguf            |      |✔️ Slow but fixed the TEST 01 very quickly  |
+| Qwen3.6-27B-IQ4_XS_unsloth.gguf                            |      |❌ 16 t/s                                   |
+| Qwen3.6-27B-Q4_K_M_unsloth.gguf                            |      |❌ too slow                                 |
+| Qwen3.6-27B-Esper3.1.Q4_K_M_mr_radermacher.gguf            |      |❌ too slow                                 |
+| Qwen3.6-27B-Claude-Mythos-Distilled.Q4_K_M_chatqaq.gguf    |      |❌ too slow                                 |
+| Qwen3.6-27B-Bedrock-13.26GB_enginetown.gguf                |      |❌ 1500 tokens (90s) for the test           | 
+| Qwen3.6-27B-Esper3.1.Q4_K_M_mradermacher.gguf              | 15.4 |❌ too slow                                 |
+| Qwen3.6-27B-Fable-Fus-711-...-LOW-MTP-IQ4_XS_davidau.gguf  | 14.0 |❌ too slow, not a good PR                  | 
 
 
 ## 🥇 Cerebellum v5 Q2_K Mixed (deucebucket)
@@ -24,10 +25,10 @@ Low temperature increasa the t/s at 40-43 near the end of the stream, I suppose 
 Qwen3.6-27B-Bedrock-13.26GB_enginetown.gguf                                                   13.2 GB
 https://huggingface.co/enginetown/Qwen3.6-27B-Calibrated
 
-##
+## ❌ Fable-Fus-711-UnHeretic-NM-DAU-NEO-MAX-NEO-LOW-MTP-IQ4_XS (davidau)
 Qwen3.6-27B-Fable-Fus-711-UnHeretic-NM-DAU-NEO-MAX-NEO-LOW-MTP-IQ4_XS_davidau.gguf            14 GB
 https://huggingface.co/DavidAU/Qwen3.6-27B-Fable-Fusion-711-Uncensored-Heretic-NM-DAU-NEO-MAX-MTP-GGUF
-
+Bad code. Long and with bugs. Slow. Too big.
 
 ## ❌ Esper 3.1 (by mr adermacher)
 Qwen3.6-27B-Esper3.1.Q4_K_M_mradermacher.gguf                    15.4 GB
@@ -110,18 +111,24 @@ _test_model
 
 
 model=Qwen3.6-27B-Fable-Fus-711-UnHeretic-NM-DAU-NEO-MAX-NEO-LOW-MTP-IQ4_XS_davidau.gguf
-ctx_k=64
+ctx_k=60
 gpu_layers=99
 cpu_moe=0
-quant=q8_0/q4_0
-spec=draft-mtp,ngram-simle
+quant=q4_0/q4_0
+spec=draft-mtp
 draft_model=none
 predict_token=1/4
-ngram_values=24/24
-jinja=0
-batch=1024
+ngram_values=0/0
+jinja=1
+#batch=1024 
+batch=1536
 ubatch=512
 _test_model
+
+| Speed   | Ctx   | MoE | GPU   | VRAM | VRAM/RAM  | CH  (draft) | Tokens | Time | Speculative Prediction                       | Batch/Ub. | Note              |
+| ------- | ----- | --- | ----- | ---- | --------- | ----------- | ------ | ---- | -------------------------------------------- | --------- |------------------ |
+|  44 t/s |  60 k |   0 | 66/66 | 15.3 | 13.5/0.1  | q4_0 (q4_0) |    749 |  17s | 87% = MTP 1/4 (96%)                          |  1024/512 |                   |
+|  22 t/s |  60 k |   0 | 66/66 | 15.3 | 13.5/0.1  | q4_0 (q4_0) |    731 |  34s | 88% = MTP 1/3 (96%)                          |  1024/512 |                   |
 
 | Speed   | Ctx   | MoE | GPU   | VRAM | VRAM/RAM  | CH  (draft) | Tokens | Time | Speculative Prediction                       | Batch/Ub. | Note              |
 | ------- | ----- | --- | ----- | ---- | --------- | ----------- | ------ | ---- | -------------------------------------------- | --------- |------------------ |

@@ -1,4 +1,56 @@
 
+### Qwen 3.8 27B | Q4 ###
+
+
+  Qwen3.8_27B_UD-IQ4_XS_[Unsloth]_Q8_Q4_[52k]:
+    note: "🥇"
+    file: Qwen3.8-27B-UD-IQ4_XS_unsloth.gguf
+    ctx_k: 52
+    gpu_layers: 99
+    cpu_moe: 0
+    quant: q8_0/q4_0
+    batch: 1024
+    ubatch: 512
+    spec_type: draft-mtp
+    spec_draft_n_min: 1
+    spec_draft_n_max: 2
+    jinja: 0
+
+  Qwen3.8_27B_UD-IQ4_XS_[Unsloth]_Q8_Q4_[48k]_ngram:
+    note: "🥇"
+    file: Qwen3.8-27B-UD-IQ4_XS_unsloth.gguf
+    ctx_k: 48
+    gpu_layers: 99
+    cpu_moe: 0
+    quant: q8_0/q4_0
+    batch: 1024
+    ubatch: 512
+    spec_type: draft-mtp,ngram-simple
+    spec_draft_n_min: 1
+    spec_draft_n_max: 3
+    spec_ngram_simple_size_n: 24
+    spec_ngram_simple_size_m: 24
+    spec_ngram_simple_min_hits: 1
+    jinja: 0
+
+
+  Qwen3.8_27B_UD-IQ4_XS_[Unsloth]_Q4_Q4_[64k]_ngram:
+    note: "🥇"
+    file: Qwen3.8-27B-UD-IQ4_XS_unsloth.gguf
+    ctx_k: 64
+    gpu_layers: 99
+    cpu_moe: 0
+    quant: q4_0
+    batch: 1024
+    ubatch: 512
+    spec_type: draft-mtp,ngram-simple
+    spec_draft_n_min: 1
+    spec_draft_n_max: 3
+    spec_ngram_simple_size_n: 24
+    spec_ngram_simple_size_m: 24
+    spec_ngram_simple_min_hits: 1
+    jinja: 0
+
 # Qwen 3 Coder
 
   Qwen3-Coder-Next-REAP-40B-A3B.i1-IQ3_M_mradermacher_64k:
@@ -131,85 +183,6 @@
           "reasoning": true
       },
   
-### Qwen 3.6 35B A3B ###
-  Qwen_3.6_28b_reap_20_96k_(barozp)_12-12:
-    file: Qwen3.6-28B-REAP20-A3B-Q4_K_M_barozp.gguf
-    ctx_k: 96
-    gpu_layers: -1
-    cpu_moe: 5
-    batch: 1024
-    ubatch: 256
-    spec_type: ngram-simple
-    spec_ngram_simple_size_n: 12
-    spec_ngram_simple_size_m: 12
-    spec_ngram_simple_min_hits: 1
-    pi_agent_model: >
-      { 
-         "_test": "Really good",
-          "id": "Qwen3.6-28B-REAP20-A3B-Q4_K_M_barozp.gguf",
-          "name": "Qwen 3.6 28B REAP20 64k",
-          "contextWindow": 65536,
-          "maxTokens": 4096,
-          "reasoning": true,
-          "input": [ "text", "image" ]
-      },
-
-  Qwen_3.6_35B_A3B_MOE384-pruned-Q4_K_M_(tipe):
-    file: Qwen3.6-35B-A3B-MOE384-pruned-Q4_K_M_tipe.gguf
-    ctx_k: 64
-    gpu_layers: -1
-    cpu_moe: 5
-    batch : 1024
-    ubatch: 256
-    spec_type: none
-    pi_agent_model: >
-      { 
-          "_test": "❌ Good to write and analyze code but too much proactive and loop",
-          "_speed": "35 t/s"
-          "id": "Qwen3.6-35B-A3B-MOE384-pruned-Q4_K_M_tipe.gguf",
-          "name": "QWEN 3.6 35B A3B - UD Q4_K_M",
-          "contextWindow": 65536,
-          "maxTokens": 2048,
-          "reasoning": true
-      },
-
-  Qwen_3.6_35B_A3B_Coder-CD_(ManniX)_128K:
-    file: Qwen3.6-27B-A3B-Coder-CD-Q4_K_M_mannix.gguf
-    note: none
-    ctx_k: 128
-    gpu_layers: -1
-    cpu_moe: 1
-    batch : 1024
-    ubatch: 512
-    spec_type: none
-    pi_agent_model: >
-      { 
-          "_test": "⚠️ OK, but too much work for a simple task and it overdo and possibly touch what it is not supposed to do",
-          "_speed": "37 t/s",
-          "id": "Qwen3.6-27B-A3B-Coder-CD-Q4_K_M_mannix.gguf",
-          "name": "Qwen 3.6 35B Coder-CD (ManniX)",
-          "contextWindow": 131072,
-          "maxTokens": 4096,
-          "reasoning": true
-      }, 
-
-  Qwen_3.6_35B_REAP_pruned-ratio-0.3-Q4_K_M_(amazeble):
-    file: Qwen3.6-35B-REAP-pruned-ratio-0.3-Q4_K_M_amazeble.gguf
-    ctx_k: 128
-    gpu_layers: -1
-    cpu_moe: 1
-    batch : 1024
-    ubatch: 256
-    spec_type: none
-    pi_agent_model: >
-      { 
-          "_test": "❌ not able to use tools",
-          "id": "Qwen3.6-35B-REAP-pruned-ratio-0.3-Q4_K_M_amazeble.gguf",
-          "name": "QWEN 3.6 35B A3B - REAP pruned ratio 0.3",
-          "contextWindow": 131072,
-          "maxTokens": 4096,
-          "reasoning": true
-      },
 
 ### Qwopus ###
 
@@ -440,10 +413,35 @@
     spec_ngram_simple_min_hits: 1
     jinja: 1
 
+### North Mini Code ###
+
+  North-Mini-Code-1.0-UD-IQ4_XS_[Unsloth]_Q8_Q8_[64k]:
+    file: North-Mini-Code-1.0-UD-IQ4_XS_unsloth.gguf
+    note: ...
+    ctx_k: 64
+    gpu_layers: 99
+    cpu_moe: 0
+    quant: q8_0
+    batch : 2048
+    ubatch: 512
+    spec_type: none
+
+  North-Mini-Code-1.0-UD-IQ4_XS_[unsloth]_ngram_64:
+    file: North-Mini-Code-1.0-UD-IQ4_XS_unsloth.gguf
+    note: ...
+    ctx_k: 64
+    gpu_layers: 99
+    cpu_moe: 0
+    quant: q8_0
+    batch : 2048
+    ubatch: 512
+    spec_type: ngram-simple
+    spec_ngram_simple_size_n: 8
+    spec_ngram_simple_size_m: 8
+    spec_ngram_simple_min_hits: 1
 
 
-# Gemma 4 26B
-
+### Gemma 4 26B ###
 
   Gemma-4-26B-Q4_0_(Google)_64k:
     speed: 0 t/s
@@ -565,7 +563,8 @@
         "reasoning": true
       },
 
-# Tiel Coder
+### Tiel Coder ###
+
   Tiel-Coder-35B-A3B-UD-IQ4_XS_(peculiar)_64k:
     file: Tiel-Coder-35B-A3B-UD-IQ4_XS_peculiar.gguf
     note: ...
@@ -608,7 +607,8 @@
           "reasoning": true
       },
 
-# Gemma 4 12B
+### Gemma 4 12B ###
+
   Gemma-4-12B_IQ4_NL:
     file: Gemma-4-12b-it-IQ4_NL_unsloth.gguf
     ctx_k: 128
@@ -655,7 +655,7 @@
 
 
 
-# GLM 4.7 Flash
+### GLM 4.7 Flash ###
 
   GLM_4.7-Flash_UD-Q3_K_XL_(Unsloth)_128k:
     file: GLM-4.7-Flash-UD-Q3_K_XL_unsloth.gguf
@@ -714,7 +714,7 @@
           "reasoning": true
       },
 
-# GPT OSS 20B
+### GPT OSS 20B ###
   GPT-OSS-20B_20b_UD-Q8_K_XL:
     file: GPT-OSS-20b-UD-Q8_K_XL_unsloth.gguf
     ctx_k: 128
@@ -797,7 +797,8 @@
         },
 
 
-# Qwythos  
+### Qwythos ###
+
   Qwythos:
     file: Qwythos-9B-Claude-Mythos-5-1M-Q4_K_M_emperoai.gguf
     ctx_k: 256
@@ -838,7 +839,8 @@
       },
       
 
-# ERNIE-4.5-A3B-Thinking
+### ERNIE-4.5-A3B-Thinking ###
+
   ERNIE-4.5-A3B-Thinking_unsloth:
     file: ERNIE-4.5-21B-A3B-Thinking-Q4_K_M_unsloth.gguf
     ctx_k: 128
@@ -876,7 +878,8 @@
       },
 
 
-# Ornith 1.0
+### Ornith 1.0 ###
+
   Ornith_1_35B:
     file: Ornith-1.0-35B-GGUF-IQ3_M_liodonai.gguf
     ctx_k: 64
@@ -913,7 +916,7 @@
 
 
 
-# Nemotron 3.5 Lightning
+### Nemotron 3.5 Lightning ###
   Nemotron-3.5-Lightning-30B-A3B-IQ4_NL_bartowski:
     file: Nemotron-3.5-Lightning-30B-A3B-IQ4_NL_bartowski.gguf
     alias: Nemotron-3.5-Lightning_(bartowski)_96k
@@ -934,3 +937,41 @@
             "maxTokens": 4096,
             "reasoning": true
        },
+
+  ### RVN ###
+
+  
+  RVN-IQ4_XS_[observerx]_64k:
+    note: "Uncensored"
+    file: RVN-IQ4_XS-multilingual_observerx.gguf
+    ctx_k: 64
+    gpu_layers: 99
+    cpu_moe: 0
+    quant: q8_0/q4_0
+    batch: 1024
+    ubatch: 512
+    spec_type: draft-mtp,ngram-simple
+    spec_draft_n_min: 1
+    spec_draft_n_max: 3
+    spec_ngram_simple_size_n: 16
+    spec_ngram_simple_size_m: 16
+    spec_ngram_simple_min_hits: 1
+    jinja: 1
+
+  RVN-IQ4_XS-multilingual-mtp_56k:
+    note: "Uncensored"
+    file: RVN-IQ4_XS-multilingual-mtp.gguf
+    ctx_k: 56
+    gpu_layers: 99
+    cpu_moe: 0
+    quant: q8_0/q4_0
+    batch: 1024
+    ubatch: 512
+    spec_type: draft-mtp,ngram-simple
+    spec_draft_n_min: 1
+    spec_draft_n_max: 3
+    spec_ngram_simple_size_n: 16
+    spec_ngram_simple_size_m: 16
+    spec_ngram_simple_min_hits: 1
+    jinja: 1    
+
