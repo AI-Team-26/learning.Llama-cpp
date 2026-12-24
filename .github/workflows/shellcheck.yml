@@ -3,8 +3,12 @@ name: ShellCheck
 on:
   push:
     branches: [main]
+    paths:
+      - 'scripts/**'
   pull_request:
     branches: [main]
+    paths:
+      - 'scripts/**'
 
 jobs:
   shellcheck:
@@ -19,3 +23,18 @@ jobs:
       - name: Run shellcheck
         run: |
           find scripts/ -name "*.sh" -exec shellcheck -x {} +
+
+      - name: Syntax check (bash -n)
+        run: |
+          find scripts/ -name "*.sh" -exec bash -n {} \;
+
+      - name: Run tests
+        run: |
+          if ls scripts/tests/*.sh 1>/dev/null 2>&1; then
+            for t in scripts/tests/*.sh; do
+              echo "--- Running $t ---"
+              bash "$t"
+            done
+          else
+            echo "No test scripts found in scripts/tests/"
+          fi
