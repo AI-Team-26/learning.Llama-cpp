@@ -80,12 +80,35 @@ It changed the CHANGELOG for the test PR
 
 model=Qwen3.8-27B-ASCII-Condensed-IQ4_XS-3.84bpw_troed.gguf
 draft_model=Qwen3.8-27B-ASCII-Condensed-DFlash2-Q2_K_S-MIX_troed.gguf
-ctx_k=68
+ctx_k=72
+# TODO: maybe 80k is possible
 gpu_layers=99
 cpu_moe=0
 quant=q8_0/q8_0
-spec=draft-flash,ngram-simple
-predict_token=1/6
+spec=draft-dflash2
+predict_token=1/3
+# 1/6 is faster here but slower in real use... needs more test
+ngram_values=0/0/0
+jinja=1
+batch=1024
+ubatch=512
+_test_model
+
+| Speed   | Ctx   | MoE | GPU   | VRAM | VRAM/RAM  | CH  (draft) | Tokens | Time | Speculative Prediction                       | Batch/Ub. | Note              |
+| ------- | ----- | --- | ----- | ---- | --------- | ----------- | ------ | ---- | -------------------------------------------- | --------- |------------------ |
+|  64 t/s |  68 k |   0 | 66/66 | 14.6 | 10.9/0.1  | q8_0 (q8_0) |    563 |   9s | 70% = DFlash2 1/6 (92%)                      |  1024/512 | R: medium         |
+|  62 t/s |  68 k |   0 | 66/66 | 14.6 | 10.9/0.1  | q8_0 (q8_0) |    563 |   9s | 70% = DFlash2 1/6 (92%) N-gram 32/24/1 (---) |  1024/512 | R: medium         |
+|  50 t/s |  72 k |   0 | 66/66 | 14.8 | 10.9/0.1  | q8_0 (q8_0) |    563 |  11s | 86% = DFlash2 1/3 (94%)                      |  1024/512 | R: medium         |
+
+
+model=Qwen3.8-27B-ASCII-Condensed-IQ4_XS-3.84bpw_troed.gguf
+draft_model=Qnone
+ctx_k=72
+gpu_layers=99
+cpu_moe=0
+quant=q8_0/q8_0
+spec=ngram-simple
+predict_token=0/0
 ngram_values=32/24/1
 jinja=1
 batch=1024
@@ -232,21 +255,24 @@ _test_model
 
 
 model=Qwen3.8-27B-abliterated-UD-IQ4_XS_huihui.gguf
-ctx_k=64
+ctx_k=60
 gpu_layers=99
 cpu_moe=0
 quant=q4_0
-spec=draft-mtp,ngram-simple
+spec=draft-mtp
 draft_model=none
-predict_token=1/4
+predict_token=1/6
 ngram_values=24/16/1
-jinja=0
-batch=1024
-ubatch=256
+jinja=1
+batch=2048
+ubatch=512
 _test_model
 
-| Speed   | Ctx   | MoE | GPU   | VRAM | VRAM/RAM  | CH  (draft) | Tokens | Time | Speculative Prediction                  | Batch/Ub. | Note              |
-| ------- | ----- | --- | ----- | ---- | --------- | ----------- | ------ | ---- | --------------------------------------- | --------- |------------------ |
+| Speed   | Ctx   | MoE | GPU   | VRAM | VRAM/RAM  | CH  (draft) | Tokens | Time | Speculative Prediction                       | Batch/Ub. | Note              |
+| ------- | ----- | --- | ----- | ---- | --------- | ----------- | ------ | ---- | -------------------------------------------- | --------- |------------------ |
+|  49 t/s |  60 k |   0 | 66/66 | 14.8 | 12.9/0.1  | q4_0 (q4_0) |    606 |  12s | 80% = MTP 1/6 (92%)                          |  2048/512 | R: medium         |
+|  47 t/s |  64 k |   0 | 66/66 | 14.9 | 12.9/0.1  | q4_0 (q4_0) |    606 |  13s | 81% = MTP 1/5 (91%) N-gram 24/16/1 (---)     |  2048/512 | R: medium         |
+|  46 t/s |  64 k |   0 | 66/66 | 14.9 | 12.9/0.1  | q4_0 (q4_0) |    606 |  14s | 87% = MTP 1/4 (93%) N-gram 24/16/1 (---)     |  1024/512 | R: medium         |
 |  42 t/s |  64 k |   0 | 66/66 | 15.6 | 12.9/0.0  | q4_0 (q4_0) |    570 |  13s | MTP        min=1 max=4 p_min=0.20 (89%) |  1024/256 | R: medium         |
 |  38 t/s |  64 k |   0 | 66/66 | 15.5 | 12.9/0.0  | q4_0 (q4_0) |    557 |  14s | MTP        min=1 max=3 p_min=0.20 (92%) |  1024/256 | R: medium         |
 |  38 t/s |  64 k |   0 | 66/66 | 15.7 | 12.9/0.1  | q4_0 (q4_0) |    585 |  15s | MTP        min=2 max=3 p_min=0.20 (94%) |  1024/512 | R: medium         |
