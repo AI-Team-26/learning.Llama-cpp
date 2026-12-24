@@ -1,33 +1,38 @@
 # Qwen 4 35B A3B
 
-| File                                                           | GB   | Result        |
-| -------------------------------------------------------------- | ---- | ------------- |
-| jfish123 / Qwen4-35B-A3B-UD-IQ2_XXS_jfish123.gguf              | 21.7 | ✔️            |
-| anik-jha / Qwen4-35B-A3B-16GB-REAP50-UD-Q4_K_XL_anik-jha.gguf  | 32.1 |               |
-| xxrickyxx / Qwen4-35B-A3B-Turbo-Q3K                            | 30.0 |               |
-| foobarbif / 16GB-Fit                                           | 23.6 |               |
-| tmiland / REAP-UD-Q4_K_XL                                      | 34.0 |               |
-| Unsloth_IQ3_XXS / Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf | 26.7 | ✔️ ❌ Looping |
+| File                                                           | GB   | Result                                    |
+| -------------------------------------------------------------- | ---- | ----------------------------------------- |
+| jfish123 / Qwen4-35B-A3B-UD-IQ2_XXS_jfish123.gguf              | 21.7 | ✔️ 30/40 t/s constant good                |
+| anik-jha / Qwen4-35B-A3B-16GB-REAP50-UD-Q4_K_XL_anik-jha.gguf  | 32.1 | ✔️ 0/40 t/s constant good                 |
+| xxrickyxx / Qwen4-35B-A3B-Turbo-Q3K                            | 30.0 |                                           |
+| foobarbif / 16GB-Fit                                           | 23.6 |                                           |
+| tmiland / REAP-UD-Q4_K_XL                                      | 34.0 |                                           |
+| Unsloth_IQ3_XXS / Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf | 26.7 | ✔️ ❌ Looping                             |
 
-# REAP (by tmiland)
-
-https://huggingface.co/tmiland/Qwen4-35B-A3B-REAP-GGUF
-UD-Q4_K_XL/Qwen4-35B-A3B-REAP-UD-Q4_K_XL-00001-of-00002.gguf (weights, 12.55 GB)
-UD-Q4_K_XL/Qwen4-35B-A3B-REAP-UD-Q4_K_XL-00002-of-00002.gguf (engram, 11.52 GB)
-
-# 16GB Fit (by foobarbif)
-
-Ask AI how to call it
-
-Qwen4-35B-A3B-16GB-Fit_foobarbif.gguf
-  incoai-dflash2-Qwen4-35B-A3B-Q4_K_M.gguf     240 Mb
-  dflash2-Qwen4-35B-A3B-Q8_0_foobarbif.gguf    420 Mb
 
 # ✔️ Smart-16GB (by jfish123)
 
 https://huggingface.co/Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF
 Qwen4-35B-A3B-UD-IQ2_XXS.gguf
 Qwen4-35B-A3B-engram-IQ4_NL.gguf
+
+# ✔️ REAP (by tmiland)
+
+https://huggingface.co/tmiland/Qwen4-35B-A3B-REAP-GGUF
+UD-Q4_K_XL/Qwen4-35B-A3B-REAP-UD-Q4_K_XL-00001-of-00002.gguf (weights, 12.55 GB)
+UD-Q4_K_XL/Qwen4-35B-A3B-REAP-UD-Q4_K_XL-00002-of-00002.gguf (engram, 11.52 GB)
+
+❌ Took all the RAM
+
+# 16GB Fit (by foobarbif)
+
+Ask AI how to call it
+
+Qwen4-35B-A3B-16GB-Fit_foobarbif.gguf
+incoai-dflash2-Qwen4-35B-A3B-Q4_K_M.gguf 240 Mb
+dflash2-Qwen4-35B-A3B-Q8_0_foobarbif.gguf 420 Mb
+
+
 
 # Qwen4-35B-A3B-Turbo-Q3K-GGUF (xxrickyxx)
 
@@ -80,18 +85,25 @@ _test_model
 model=anik-jha/Qwen4-35B-A3B-16GB-REAP50-UD-Q4_K_XL.gguf
 ple=anik-jha/Qwen4-35B-A3B-ngram-table-IQ4_NL.gguf_file
 draft_model=mtp-Qwen4-35B-A3B-Q4_0.gguf
-ctx_k=64
+#draft_model=mtp-Qwen4-35B-A3B-Q4_K_unsloth.gguf
+ctx_k=76
 gpu_layers=99
 cpu_moe=0
 quant=q8_0/q4_0
 spec=draft-mtp,ngram-simple
-predict_token=1/3
-ngram_values=24/24
-jinja=chat_template.jinja
-#jinja=1
+predict_token=1/2
+ngram_values=32/32
+#jinja=chat_template.jinja
+jinja=1
 batch=2048
 ubatch=512
 _test_model
+
+| Speed   | Ctx   | MoE | GPU   | VRAM | VRAM/RAM  | CH  (draft) | Tokens | Time | Speculative Prediction                       | Batch/Ub. | Note              |
+| ------- | ----- | --- | ----- | ---- | --------- | ----------- | ------ | ---- | -------------------------------------------- | --------- |------------------ |
+|  85 t/s |  80 k |   0 | 41/41 | 14.7 | 12.2/0.0  | q8_0 (q8_0) |   2048 |  24s | 90% = MTP 1/3 (90%) N-gram 24/24/1 (100%)    |  2048/512 | Q4_0 MTP          |
+|  57 t/s |  76 k |   0 | 41/41 | 14.6 | 12.2/0.0  | q8_0 (q8_0) |   2048 |  36s | 86% = MTP 1/2 (88%) N-gram 24/24/1 (100%)    |  2048/512 | Q4_0 MTP          |
+|  46 t/s |  80 k |   0 | 41/41 | 15.0 | 12.2/0.0  | q8_0 (q8_0) |   2048 |  45s | 72% = MTP 1/3 (85%) N-gram 24/24/1 (100%)    |  2048/512 | Unloth MTP        |
 
 
 
