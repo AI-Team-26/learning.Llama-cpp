@@ -4,6 +4,32 @@ source server_common.sh
 
 test_code_file="test_code.fs"
 
+# Constrained-decoding check: the request asks for STRUCTURED_SCHEMA through
+# response_format json_schema; llama-server compiles it into a GBNF grammar.
+STRUCTURED_SCHEMA='{"type":"object","properties":{"status":{"type":"string"},"items":{"type":"array","items":{"type":"string"}}},"required":["status","items"],"additionalProperties":false}'
+STRUCTURED_PROMPT='Reply with a single JSON object and nothing else. Keys: status (a string), items (an array of two strings naming any fruits).'
+
+# Validate an answer against STRUCTURED_SCHEMA: a JSON object whose keys are exactly
+# status (string) and items (array of strings). Prints one violation per line and
+# returns 1 when the answer does not match.
+check_structured_answer() {
+    local answer="${1:-}"
+    [[ -n "$answer" ]] || { echo "empty answer"; return 1; }
+
+    printf '%s' "$answer" | jq -e 'type == "object"' >/dev/null 2>&1 || { echo "not a JSON object"; return 1; }
+
+    local problems; problems=$(printf '%s' "$answer" | jq -r '
+        (if (.status | type?) != "string" then "status: expected string, got \((.status | type?))" else empty end),
+        (if (.items | type?) != "array" then "items: expected array, got \((.items | type?))" else empty end),
+        (if ((.items | type?) == "array") and ([.items[] | type?] | any(. != "string")) then "items: every entry must be a string" else empty end),
+        (if ((keys | sort)) != ["items", "status"] then "unexpected keys: \(keys | sort | join(", "))" else empty end)
+    ')
+    if [[ -n "$problems" ]]; then
+        echo "$problems"
+        return 1
+    fi
+}
+
 # call the model with a pompt that check if the model supports OpenAI tools calling
 test_call() {
     debug_function "test_call"
@@ -12,9 +38,13 @@ test_call() {
 
     wait_for_server_ready || return 1
     
-    local code_payload; code_payload=$(cat "$test_code_file")
-
-    local run_output; run_output=$(run_with_spinner "(llama.cpp RUN)" llamacpp_run "$code_payload")
+    local run_output
+    if [[ "${1:-tools}" == "json" ]]; then
+        run_output=$(run_with_spinner "(llama.cpp JSON)" llamacpp_run "$STRUCTURED_PROMPT" json)
+    else
+        local code_payload; code_payload=$(cat "$test_code_file")
+        run_output=$(run_with_spinner "(llama.cpp RUN)" llamacpp_run "$code_payload")
+    fi
     #debug "run_output: $run_output"
     return_output_values "$run_output" 1
     if_error && return 1
@@ -22,6 +52,22 @@ test_call() {
     local server_output; server_output=$(extract_info_from_server_log)
     #debug "server_output: $server_output"
     return_output_values "$server_output" 1
+}
+
+
+print_structured_call() {
+    debug_function "print_structured_call"
+    declare -g error="" # reset the global error
+
+    local call_output; call_output="$(test_call json)"
+    declare_output_values "$call_output" 0
+    if_error && return 1
+
+    local verdict="❌ invalid"; [[ "${valid_json:-0}" == "1" ]] && verdict="✔️ valid"
+    print_value "Structured output (json_schema)" "$verdict"
+    [[ "${valid_json:-0}" != "1" ]] && print_value "Problems" "${json_problems:-unknown}"
+    print_value "Speed" "$eval_rate t/s"
+    print_value "Tokens" "$eval_count"
 }
 
 
@@ -120,8 +166,10 @@ print_test_call() {
 
 
 # return "error=... total_duration=... eval_duration=... eval_count=... eval_rate=... has_tools=..."
+# $2 = mode: "tools" (default) or "json" (constrained decoding via response_format json_schema)
 llamacpp_run() {
     local prompt="$1"
+    local mode="${2:-tools}"
 
     if [ -z "$prompt" ]; then
         echo "‼️ llamacpp_run_ called with empty prompt" >&2
@@ -135,13 +183,15 @@ llamacpp_run() {
 
     local json_payload; json_payload=$(jq -n \
         --arg code "$prompt" \
+        --arg schema "$STRUCTURED_SCHEMA" \
         --arg temperature "$temperature" \
         --arg max_tokens "$max_tokens" \
+        --arg mode "$mode" \
 '{
   messages: [
     {
       role: "user",
-      content: ("Fix the bug in the bytesToHex function of this code, then execute the corrected script using your available code runner tool to verify it:\n\n" + $code)
+      content: (if $mode == "json" then $code else ("Fix the bug in the bytesToHex function of this code, then execute the corrected script using your available code runner tool to verify it:\n\n" + $code) end)
     }
   ],
   temperature: ($temperature | tonumber),
@@ -152,8 +202,11 @@ llamacpp_run() {
   repeat_penalty: 1.05,
   repeat_last_n: 256,
   stream: true,
-  "stream_options": { "include_usage": true },
-  tools: [
+  "stream_options": { "include_usage": true }
+} | if $mode == "json" then
+    . + { response_format: { type: "json_schema", json_schema: { name: "structured_answer", strict: true, schema: ($schema | fromjson) } } }
+  else
+    . + { tools: [
     {
       type: "function",
       function: {
@@ -169,8 +222,7 @@ llamacpp_run() {
         }
       }
     }
-  ]
-}')
+  ] } end')
 
     # 2 (simple). Query the endpoint with client-side clock tracking
     #local raw
@@ -293,6 +345,21 @@ llamacpp_run() {
 
     # Stream Extraction (Handles both normal content and Qwen reasoning_content safely)
     local text_response; text_response=$(echo "$json_stream" | jq -j 'select(.choices[0] != null) | .choices[0].delta.content // .choices[0].delta.reasoning_content // empty' 2>/dev/null)
+
+    if [[ "$mode" == "json" ]]; then
+        local problems; problems=$(check_structured_answer "$text_response")
+        {
+            echo ""
+            echo "=== STRUCTURED CHECK ==="
+            printf '%s\n' "${problems:-ok}"
+        } >> "$response_log_text"
+        if [[ -z "$problems" ]]; then
+            return_value "valid_json" "1"
+        else
+            return_value "valid_json" "0"
+            return_value "json_problems" "$(paste -sd '; ' <<< "$problems")"
+        fi
+    fi
     
     # last line, containing timings/metrics
     #local final_usage_chunk=$(jq -c 'select(.usage.completion_tokens != null)' <<< "$json_stream" | tail -1)
