@@ -472,6 +472,29 @@ is_server_healthy() {
 }
 
 
+## Print the context size the running server really allocated, read from GET /props.
+# Returns 1 when the server does not answer or the value is missing.
+get_server_n_ctx() {
+    local n_ctx
+    n_ctx=$(curl -s -f -m 10 "http://127.0.0.1:${SERVER_PORT}/props" | jq -r '.default_generation_settings.n_ctx // empty')
+    [[ "$n_ctx" =~ ^[0-9]+$ ]] || return 1
+    printf '%s\n' "$n_ctx"
+}
+
+
+## Print how many tokens the running server makes of the text in $1 (POST /tokenize).
+# Returns 1 when the server does not answer or the reply has no token list.
+count_tokens() {
+    local body
+    body=$(jq -n --arg content "$1" '{content: $content}')
+    local count
+    count=$(curl -s -f -m 30 "http://127.0.0.1:${SERVER_PORT}/tokenize" \
+        -H 'Content-Type: application/json' -d "$body" | jq -r '.tokens | length')
+    [[ "$count" =~ ^[0-9]+$ ]] || return 1
+    printf '%s\n' "$count"
+}
+
+
 ## Return 0 only when a known SERVER_PID is no longer running.
 # Returns 1 when the process is alive or when no PID is known, so callers
 # never fail fast on a guess. Any exit reason counts: bad argument, port
@@ -612,10 +635,10 @@ extract_info_from_server_log() {
     # TODO: extract "Quantized by"
     #0.01.849.268 I llama_model_loader: - kv   6:                       general.quantized_by str              = Unsloth  
     
-    # Extract context from server log   
-    local ctx; ctx=$(grep "llama_context: n_ctx" "$log" | head -1 | awk -F'=' '{print $2}' | xargs)
-    if [ "$ctx" -eq "0" ]; then
-        echo "❌ ERROR: Failed to extract context size from server log" >&2
+    # Extract context from GET /props: it is the exact n_ctx the server allocated
+    local ctx
+    if ! ctx=$(get_server_n_ctx); then
+        echo "❌ ERROR: Failed to extract context size from /props" >&2
         printf "error=FAild to extract context size \n"
         return 1
     fi

@@ -12,9 +12,11 @@ test_call() {
 
     wait_for_server_ready || return 1
     
-    local code_payload; code_payload=$(cat "$test_code_file")
+    local payload; payload=$(build_test_payload "$(cat "$test_code_file")") || return 1
 
-    local run_output; run_output=$(run_with_spinner "(llama.cpp RUN)" llamacpp_run "$code_payload")
+    preflight_prompt_check "$payload" || return 1
+
+    local run_output; run_output=$(run_with_spinner "(llama.cpp RUN)" llamacpp_run "$payload")
     #debug "run_output: $run_output"
     return_output_values "$run_output" 1
     if_error && return 1
@@ -22,6 +24,50 @@ test_call() {
     local server_output; server_output=$(extract_info_from_server_log)
     #debug "server_output: $server_output"
     return_output_values "$server_output" 1
+}
+
+
+## Fail early when the test prompt does not fit in the context the server holds.
+# Needs a running server: n_ctx comes from GET /props, token counts from
+# POST /tokenize. The prompt text, the tools schema and max_tokens must fit.
+preflight_prompt_check() {
+    debug_function "preflight_prompt_check"
+    local payload="$1"
+
+    local n_ctx
+    if ! n_ctx=$(get_server_n_ctx); then
+        echo "❌ ERROR: Failed to read n_ctx from /props" >&2
+        return_value "error" "Failed_to_read_n_ctx_from_props"
+        return 1
+    fi
+
+    local prompt_text; prompt_text=$(jq -r '.messages | map(.content) | join("\n")' <<< "$payload")
+    local tools_text; tools_text=$(jq -c '.tools // empty' <<< "$payload")
+
+    local prompt_tokens
+    if ! prompt_tokens=$(count_tokens "$prompt_text"); then
+        echo "❌ ERROR: Failed to tokenize the prompt" >&2
+        return_value "error" "Failed_to_tokenize_prompt"
+        return 1
+    fi
+
+    local tools_tokens=0
+    if [[ -n "$tools_text" ]] && ! tools_tokens=$(count_tokens "$tools_text"); then
+        echo "❌ ERROR: Failed to tokenize the tools schema" >&2
+        return_value "error" "Failed_to_tokenize_tools"
+        return 1
+    fi
+
+    local max_tokens; max_tokens=$(jq -r '.max_tokens' <<< "$payload")
+    local needed=$(( prompt_tokens + tools_tokens + max_tokens ))
+
+    print_value "Context check" "$prompt_tokens prompt + $tools_tokens tools + $max_tokens max = $needed of $n_ctx"
+
+    if (( needed > n_ctx )); then
+        echo "❌ ERROR: The prompt does not fit in the context: $needed tokens needed, n_ctx is $n_ctx" >&2
+        return_value "error" "Prompt_does_not_fit_in_context"
+        return 1
+    fi
 }
 
 
@@ -119,21 +165,20 @@ print_test_call() {
 }
 
 
-# return "error=... total_duration=... eval_duration=... eval_count=... eval_rate=... has_tools=..."
-llamacpp_run() {
+## Print the OpenAI-compatible request used by the tool-calling test for the code in $1.
+build_test_payload() {
     local prompt="$1"
 
     if [ -z "$prompt" ]; then
-        echo "‼️ llamacpp_run_ called with empty prompt" >&2
+        echo "‼️ build_test_payload was called with an empty prompt" >&2
         return 1
     fi
 
-    # 1. Build the payload with your exact parameters (OpenAI compatible schema)
     local temperature=0.3
     local max_tokens=2048
     #local max_tokens=4096  # allow more reasoning
 
-    local json_payload; json_payload=$(jq -n \
+    jq -n \
         --arg code "$prompt" \
         --arg temperature "$temperature" \
         --arg max_tokens "$max_tokens" \
@@ -170,7 +215,18 @@ llamacpp_run() {
       }
     }
   ]
-}')
+}'
+}
+
+
+# return "error=... total_duration=... eval_duration=... eval_count=... eval_rate=... has_tools=..."
+llamacpp_run() {
+    local json_payload="$1"
+
+    if [ -z "$json_payload" ]; then
+        echo "‼️ llamacpp_run called with an empty payload" >&2
+        return 1
+    fi
 
     # 2 (simple). Query the endpoint with client-side clock tracking
     #local raw
