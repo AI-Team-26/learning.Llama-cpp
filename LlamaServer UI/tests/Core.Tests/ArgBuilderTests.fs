@@ -216,3 +216,35 @@ let ``missing jinja template file throws`` () =
     modelConfig.Jinja <- "does-not-exist.jinja"
     let ex = expectArgError (fun () -> ServerArgs.Build("id", 8001, modelConfig, @"L:\GGUF") |> ignore)
     test <@ ex.Message.Contains "does-not-exist.jinja" @>
+
+[<Test>]
+let ``ple shard is passed with --ple`` () =
+    let ggufFolder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), System.Guid.NewGuid().ToString("N"))
+    System.IO.Directory.CreateDirectory(ggufFolder) |> ignore
+    let plePath = System.IO.Path.Combine(ggufFolder, "model-PLE.gguf")
+    System.IO.File.WriteAllText(plePath, "") |> ignore
+    let modelConfig = baseModelConfig ()
+    modelConfig.Ple <- "model-PLE.gguf"
+    let actual = ServerArgs.Build("id", 8001, modelConfig, ggufFolder) |> List.ofSeq
+    System.IO.Directory.Delete(ggufFolder, true)
+    let pleIndex = actual |> List.findIndex ((=) "--ple")
+    test <@ actual.[pleIndex + 1] = plePath @>
+
+[<Test>]
+let ``missing ple file throws`` () =
+    let modelConfig = baseModelConfig ()
+    modelConfig.Ple <- "does-not-exist.gguf"
+    let ex = expectArgError (fun () -> ServerArgs.Build("id", 8001, modelConfig, @"L:\GGUF") |> ignore)
+    test <@ ex.Message.Contains "does-not-exist.gguf" @>
+
+[<Test>]
+let ``ple set to none adds no --ple argument`` () =
+    let modelConfig = baseModelConfig ()
+    modelConfig.Ple <- "none"
+    let actual = ServerArgs.Build("id", 8001, modelConfig, @"L:\GGUF") |> List.ofSeq
+    test <@ not (List.contains "--ple" actual) @>
+
+[<Test>]
+let ``missing ple adds no --ple argument`` () =
+    let actual = ServerArgs.Build("id", 8001, baseModelConfig (), @"L:\GGUF") |> List.ofSeq
+    test <@ not (List.contains "--ple" actual) @>

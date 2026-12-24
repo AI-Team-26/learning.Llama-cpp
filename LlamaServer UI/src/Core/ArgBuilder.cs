@@ -134,6 +134,17 @@ public static class ServerArgs
             args.Add(Path.Combine(ggufFolder, modelConfig.DraftModel));
         }
 
+        // ple: extra GGUF shard with the per-layer embeddings, loaded with --ple
+        var ple = modelConfig.Ple;
+        if (!string.IsNullOrEmpty(ple) && ple != "none")
+        {
+            var plePath = File.Exists(ple) ? ple : Path.Combine(ggufFolder, ple);
+            if (!File.Exists(plePath))
+                throw new ArgBuildException($"PLE (extra GGUF shard) file \"{ple}\" not found");
+            args.Add("--ple");
+            args.Add(plePath);
+        }
+
         // jinja: empty or "0" leaves the engine off, "1" enables it, any other value is a
         // chat template file inside the GGUF folder used by the engine.
         var jinja = modelConfig.Jinja;
