@@ -347,7 +347,8 @@ llamacpp_run() {
     local text_response; text_response=$(echo "$json_stream" | jq -j 'select(.choices[0] != null) | .choices[0].delta.content // .choices[0].delta.reasoning_content // empty' 2>/dev/null)
 
     if [[ "$mode" == "json" ]]; then
-        local problems; problems=$(check_structured_answer "$text_response")
+        # $content holds the answer alone; $text_response also carries the reasoning trace
+        local problems; problems=$(check_structured_answer "$content")
         {
             echo ""
             echo "=== STRUCTURED CHECK ==="
