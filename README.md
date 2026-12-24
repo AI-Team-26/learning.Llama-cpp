@@ -34,27 +34,6 @@ Potential advantages of `llama.cpp`:
 * tuning of memory, context and decoding
 * potentially better speed / larger practical models
 
-
-## Features to test
-
-### ✔️ Flash Attention
-
-`--flash-attn` seems to be always good
-
-+ faster inference
-+ lower memory usage
-
-### ✔️ KV cache tuning
-
-```bash
---cache-type-k q8_0
---cache-type-v q8_0
-```
-
-+ lower VRAM use
-+ larger practical context
-- possible quality loss
-
 ---
 
 ### ✔️ MTP (Multi-Token Prediction)
@@ -91,10 +70,6 @@ Look here: [NGram-Speculation](doc/N-Gram%20Speculation.md).
 ---
 
 ## Tests
-
-Shell scripts under `scripts/` are helpers and manual checks, not an automated test suite.
-They do not have to be `.sh` tests. Proper automated testing is moving to the .NET UI (`LlamaServer UI`),
-where behaviour can be covered by unit tests.
 
 I need to test if the model supports "OpenAI tool calling"  
 To do that I have a precise prompt and a test on the output.  
