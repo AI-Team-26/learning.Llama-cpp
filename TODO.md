@@ -10,10 +10,6 @@
 - Feature 20 | Enable --metrics and collect per-model VRAM/KV numbers
   Prometheus endpoint exposes predicted tokens/seconds and kv_cache_usage_ratio; removes the `created`-timestamp TPS arithmetic in scripts/test_models_common.sh.
 
-- Feature 21 | Pre-flight context check with /tokenize
-  20+ ctx_k variants in scripts/models_config.yaml and nothing verifies that a prompt (system + tools) fits; tokenize before the run and fail early.
-  Read the exact n_ctx from GET /props (`default_generation_settings.n_ctx`) instead of grepping the server log.
-
 - Feature 22 | Validate `jinja: 1` models with /apply-template
   Pre-flight render of the chat template per model, before launching a full run.
 
