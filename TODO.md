@@ -4,9 +4,6 @@
 
 ### llama.cpp server API (untapped endpoints)
 
-- Feature 22 | Validate `jinja: 1` models with /apply-template
-  Pre-flight render of the chat template per model, before launching a full run.
-
 - Feature 23 | Test FIM / /infill (coding assistant use case)
   Only chat-completions is benchmarked today; /infill (+ --spm-infill) is the IDE completion mode this project exists for.
 
