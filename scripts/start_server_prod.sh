@@ -120,7 +120,9 @@ start_server() {
         "$ubatch" \
         "${ple:-none}" \
         "${alias:-$model_id}" \
-        64; then
+        64 \
+        "${override_tensor:-}" \
+        "${lazy_mode:-}"; then
         set_title "🦙 🟢 ready $model_id"
         return 0
     fi

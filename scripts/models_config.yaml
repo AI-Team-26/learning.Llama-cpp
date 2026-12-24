@@ -22,6 +22,9 @@ models:
   Qwen4-35B-A3B-UD-IQ2_XXS_[jfish]_64k:
     file: Qwen4-35B-A3B-UD-IQ2_XXS.gguf
     ple: Qwen4-35B-A3B-engram-IQ4_NL.gguf
+    # the engram table does not fit in 16 GB VRAM, keep it on the CPU and read it from disk
+    override_tensor: per_layer_token_embd=CPU
+    lazy_mode: auto
     #draft_model=: none
     ctx_k: 64
     gpu_layers: 99
@@ -226,7 +229,7 @@ models:
     spec_draft_n_max: 4
     spec_ngram_simple_size_n: 24
     spec_ngram_simple_size_m: 24
-    spec_ngram_simple_min_hits: 1""
+    spec_ngram_simple_min_hits: 1
     jinja: 1
   
   Qwen3.8-27B_UD-Q3-K-XL_[Unsloth]_Q4_[80k]:

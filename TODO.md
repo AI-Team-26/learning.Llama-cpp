@@ -12,23 +12,15 @@
 
 ### Qwen4 35B models
 
-- Feature 29 | Qwen4 35B models need `-ot per_layer_token_embd=CPU` and `--lazy-mode auto`
-  Models:
-  - [Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF](https://huggingface.co/Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF) — 11.9 GB weights + 11.5 GB IQ4_NL engram
-  - [tmiland/Qwen4-35B-A3B-REAP-GGUF](https://huggingface.co/tmiland/Qwen4-35B-A3B-REAP-GGUF) — REAP, 128 of 256 experts kept
-  - [HauhauCS/Qwen4-35B-A3B-Uncensored-HauhauCS-Balanced](https://huggingface.co/HauhauCS/Qwen4-35B-A3B-Uncensored-HauhauCS-Balanced) — uncensored, engram at Q8_0 (21.76 GB)
+- Feature 29.1 | Re-measure Qwen4 35B models with `-ot per_layer_token_embd=CPU` and `--lazy-mode auto`
+  The flags now exist in `scripts/server_common.sh`, `models_config.yaml` and `ArgBuilder`.
+  Measure speed and VRAM again and update `Models optimization/GOOD/Qwen 4 35B A3B.md`.
+  Also check that a small IQ4_NL engram shard can replace the 21.76 GB Q8_0 one.
 
-  Every model ships the Qwen4 engram table (`per_layer_token_embd`) as a second GGUF shard, loaded with `--ple`.
-  Without `-ot per_layer_token_embd=CPU` llama.cpp tries to keep that table on the GPU, so the model does not fit in 16 GB VRAM.
-  `--lazy-mode auto` reads the rows of the table from disk on demand (it needs `--load-mode mmap`, which we already pass).
-  It is the llama.cpp default: only tensors larger than 4 GiB are read lazily, so it costs little RAM. We pass it explicitly.
-  The engram shard can be swapped: any Qwen4 engram table works, so a small IQ4_NL shard (11.5 GB) can replace the 21.76 GB Q8_0 one.
-  Today none of these flags exist in `scripts/server_common.sh` (`start_server_unified`), `scripts/start_server_prod.sh` + `models_config.yaml`,
-  or the UI (`LlamaServer UI/src/Core/ModelConfig.cs`, `ArgBuilder.cs`).
-  Add two optional YAML keys, for example `override_tensor: per_layer_token_embd=CPU` and `lazy_mode: auto`.
-  Then re-measure `Models optimization/GOOD/Qwen 4 35B A3B.md`.
 
 ## Done
+
+- [feat/55_feature29_ot_lazy_mode] Feature 29 — new optional YAML keys `override_tensor` and `lazy_mode` add `--override-tensor` and `--lazy-mode` to the server call; bug 31 — typo in `models_config.yaml` broke the contract test
 
 - [dropped] Feature 18 — /props only exposes n_ctx and n_ctx_train of the 9 values extract_info_from_server_log() reads; the rest must stay on the log
 

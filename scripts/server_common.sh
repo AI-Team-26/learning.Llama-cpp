@@ -352,6 +352,7 @@ apply_speculative_args() {
 #   $6 spec  $7 draft_model  $8 predict_token  $9 ngram_values
 #   $10 jinja  $11 batch  $12 ubatch  $13 ple (optional)
 #   $14 alias (optional)  $15 cache_reuse (optional, default 0)
+#   $16 override_tensor (optional)  $17 lazy_mode (optional)
 # Test scripts call start_server; it just forwards to start_server_unified.
 # The prod script defines its own start_server (a model menu) and calls
 # start_server_unified directly.
@@ -375,6 +376,8 @@ start_server_unified() {
     local ple="${13:-}"
     local alias="${14:-}"
     local cache_reuse="${15:-0}"
+    local override_tensor="${16:-}"
+    local lazy_mode="${17:-}"
 
     if [[ -z "$model_file" || -z "$ctx_k" || -z "$gpu_layers" || -z "$quant" || -z "$spec" ]]; then
         echo "‼️ start_server_unified needs at least: model_file ctx_k gpu_layers cpu_moe quant spec" >&2
@@ -432,6 +435,13 @@ start_server_unified() {
     apply_speculative_args args "$spec" "$predict_token" "$ngram_values" "$draft_model" || return 1
 
     add_file_arg args --ple "$ple" "PLE (extra GGUF shard)" || return 1
+
+    # override_tensor: tensor name pattern and device, for example "per_layer_token_embd=CPU".
+    # It keeps the Qwen4 engram table out of the VRAM.
+    [[ -n "$override_tensor" && "$override_tensor" != "none" ]] && args+=(--override-tensor "$override_tensor")
+
+    # lazy_mode: "on"/"auto"/"off". It reads big tensors from disk on demand (needs --load-mode mmap).
+    [[ -n "$lazy_mode" ]] && args+=(--lazy-mode "$lazy_mode")
 
     # Reduce RAM "cache" if no MoE or GPU offloading
     if [[ "$cpu_moe" != "0" || "$gpu_layers" != "99" ]]; then
