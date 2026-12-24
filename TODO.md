@@ -9,15 +9,6 @@
   Thinking Mode: temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0, repetition_penalty=1.0
   Instruct (or non-thinking) mode: temperature=0.7, top_p=0.80, top_k=20, min_p=0.0, presence_penalty=1.5, repetition_penalty=1.0
 
-- Bug 29 - An unmanaged error calling llama-server is still leaving the UI hanging up for the max time:
-  Log: error: invalid argument: --chat-template-kwargs{"reasoning-effort":"$"$QWEN-REASONING-EFFORT""}
-  UI: 
-    Waiting for llama-server to load model.............................................................. not ready after 180 seconds
-    ❌ ERROR: Failed to start model
-    error=Failed to start model
-
-  Is not possible to catch any generic error?
-
 ### CI
 
 - Feature 16 | CI job for the shell scripts (extends Feature 13)
@@ -69,6 +60,7 @@
 
 ## Done
 
+- [fix/47_bug29_generic_startup_error] Bug 29 — catch generic llama-server startup errors (invalid/malformed arguments, missing values) and fail fast instead of waiting for timeout
 - [feat/15_fail_fast_on_process_death] Feature 15 — fail fast when the llama-server PID dies, for any exit reason; log patterns kept only as fallback when no PID is known
 
 - [feat/44_feature8_unify_server_call] Feature 8 — prod server start delegates to the unified start_server(); Bug 19 global-model validation fixed (model param checked instead of `$model`)

@@ -462,19 +462,25 @@ server_process_died() {
 }
 
 
-## Return 0 when the server log contains a fatal startup error, 1 otherwise.
-# Fallback for when no PID is known; the PID check above covers every exit.
-# The helper functions keep the fatal-pattern lists in one place.
+## Print the first fatal startup-error line found in $SERVER_LOG, or nothing.
+# Returns 0 when such a line exists, 1 otherwise. Used by wait_for_server_ready()
+# on every poll tick while no PID is known, so it must not match transient lines.
+# Covers what makes llama-server exit before /health comes up:
+#   - argument parsing writes raw lines to stderr without any timestamp prefix:
+#       error: invalid argument: --xxx        (unknown or malformed flag)
+#       expected value for argument           (flag missing its value)
+#       error while handling argument "--x":  (known flag, bad value)
+#     plus other validation errors that also start with "error:"
+#   - model loading fails at E level: unknown architecture, MTP mismatch, etc.
 check_startup_error() {
     [[ -f "$SERVER_LOG" ]] || return 1
 
-    local err_msg
-    err_msg=$(check_arg_error "$SERVER_LOG")
-    [[ -n "$err_msg" ]] && return 0
-    err_msg=$(check_load_model_fail "$SERVER_LOG")
-    [[ -n "$err_msg" ]] && return 0
-
-    grep -a -q 'failed to load model' "$SERVER_LOG"
+    # One grep covers every fatal signature; the strip removes an optional
+    # timestamp/level prefix so diagnostics stay readable.
+    local err_line
+    err_line=$(grep -a -m1 -E '^(error:|expected value for argument)|while handling argument|failed to load model|unknown model architecture|MTP requested but model|exiting due to model loading error' "$SERVER_LOG")
+    [[ -n "$err_line" ]] || return 1
+    printf '%s\n' "$(echo "$err_line" | sed -E 's/^[[:space:]]*([0-9]+(\.[0-9]+)+[[:space:]]+[A-Z][[:space:]]+)?//')"
 }
 
 
@@ -495,6 +501,7 @@ wait_for_server_ready() {
 
     local max_ticks=$(( SERVER_START_TIMEOUT_S / SERVER_START_POLL_INTERVAL_S ))
     (( max_ticks < 1 )) && max_ticks=1
+    local fatal=""
 
     echo -n "Waiting for llama-server to load model..." >&2
     for (( tick = 1; tick <= max_ticks; tick++ )); do
@@ -511,7 +518,9 @@ wait_for_server_ready() {
             return 0
         fi
 
-        if [[ -z "${SERVER_PID:-}" ]] && check_startup_error; then
+        if [[ -z "${SERVER_PID:-}" ]] && fatal=$(check_startup_error); then
+            echo " ❌ llama-server startup error:" >&2
+            printf '%s\n' "$fatal" >&2
             printf '❌ ERROR: Failed to start model\n' >&2
             printf 'error=Failed to start model\n'
             return 1
@@ -574,57 +583,6 @@ set_cache_for_model() {
     
     # Default case
     echo "q8_0"
-}
-
-## Check for fatal argument-handling errors in the server log.
-# llama-server exits immediately when an invalid argument is passed, printing:
-#   error while handling argument "--spec-type": unknown speculative type: ...
-# so the /health endpoint never comes up and callers would wait forever.
-# TODO: extend with other fatal startup patterns as they are discovered.
-# Prints the offending line (timestamp/level prefix stripped) when detected;
-# prints nothing otherwise. Always returns 0 (callers check non-empty output).
-check_arg_error() {
-    local log="$1"
-    [[ -f "$log" ]] || return 0
-
-    local err_line; err_line=$(grep -a 'error while handling argument' "$log" | head -n 1)
-    if [[ -n "$err_line" ]]; then
-        printf '%s\n' "$(echo "$err_line" | sed -E 's/^[[:space:]]*([0-9]+(\.[0-9]+)+[[:space:]]+[A-Z][[:space:]]+)?//')"
-    fi
-}
-
-
-## Check for model-loading failure messages in the server log.
-# Prints the specific model-loading error message to stdout when one is
-# detected in $SERVER_LOG; prints nothing otherwise.
-# Detection is based on the printed text (callers check for non-empty output),
-# so this function always returns 0.
-check_load_model_fail() {
-    local log="$1"
-    [[ -f "$log" ]] || return 0
-
-    # 1) Unknown model architecture (e.g. gigachat4 not supported by this build)
-    local arch_err; arch_err=$(grep -a 'error loading model: unknown model architecture' "$log" | tail -n 1)
-    if [[ -n "$arch_err" ]]; then
-        printf '%s\n' "$(echo "$arch_err" | sed -E 's/^ *[0-9.]+ *E llama_model_load: //')"
-        return 0
-    fi
-
-    # 2) Exact MTP warning message
-    local mtp_msg; mtp_msg=$(grep -a 'llama_init_from_model: context type MTP requested but model doesn'\''t contain MTP layers' "$log" | tail -n 1)
-    if [[ -n "$mtp_msg" ]]; then
-        printf '%s\n' "$(echo "$mtp_msg" | sed -E 's/^ *[0-9.]+ *W llama_init_from_model: //')"
-        return 0
-    fi
-
-    # 3) Exact server-exit line
-    local exit_line; exit_line=$(grep -a 'srv  llama_server: exiting due to model loading error' "$log" | tail -n 1)
-    if [[ -n "$exit_line" ]]; then
-        printf '%s\n' "$(echo "$exit_line" | sed -E 's/^ *[0-9.]+ *E srv +//')"
-        return 0
-    fi
-
-    return 0
 }
 
 extract_info_from_server_log() {
