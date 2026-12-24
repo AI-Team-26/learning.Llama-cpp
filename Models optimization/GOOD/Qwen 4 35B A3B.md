@@ -107,7 +107,7 @@ _test_model
 |  46 t/s |  80 k |   0 | 41/41 | 15.0 | 12.2/0.0  | q8_0 (q8_0) |   2048 |  45s | 72% = MTP 1/3 (85%) N-gram 24/24/1 (100%)    |  2048/512 | Unloth MTP        |
 
 
-
+# jfish123
 model=jfish123/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
 ple=jfish123/Qwen4-35B-A3B-engram-IQ4_NL.gguf
 draft_model=none
@@ -134,7 +134,7 @@ _test_model
 |  33 t/s |  80 k |   0 | 42/42 | 12.6 | 10.8/0.0  | q8_0 (q8_0) |   1858 |  56s | 74% = MTP 1/3 (98%) N-gram 32/24/1 (---)     |  2048/512 |                   |
 |  30 t/s |  80 k |   0 | 42/42 | 12.6 | 10.8/0.0  | q8_0 (q8_0) |   1212 |  40s | 66% = MTP 1/6 (97%) N-gram 32/24/1 (---)     |  2048/512 |                   |
 
-
+# jfish123 with MTP
 model=jfish123/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
 ple=jfish123/Qwen4-35B-A3B-engram-IQ4_NL.gguf
 draft_model=mtp-Qwen4-35B-A3B-Q4_0.gguf
@@ -148,7 +148,7 @@ predict_token=1/4
 ngram_values=24/24
 jinja=chat_template.jinja
 batch=2048
-ubatch=2048
+ubatch=1024
 _test_model
 
 ## with these parameter I get th e best speed in real coding
