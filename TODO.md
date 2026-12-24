@@ -53,6 +53,20 @@
 - Feature 24 | Test structured output (GBNF grammar / json_schema)
   Tool support is detected but constrained decoding is untested; needed for reliable tool calls and JSON answers.
 
+### Qwen4 35B models
+
+- Feature 29 | Qwen4 35B models need `-ot per_layer_token_embd=CPU` and `--lazy-mode auto`
+  Models: [Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF](https://huggingface.co/Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF) and
+  [tmiland/Qwen4-35B-A3B-REAP-GGUF](https://huggingface.co/tmiland/Qwen4-35B-A3B-REAP-GGUF).
+  Both ship the Qwen4 engram table (`per_layer_token_embd`, ~11.5 GB) as a second GGUF shard, loaded with `--ple`.
+  Without `-ot per_layer_token_embd=CPU` llama.cpp tries to keep that table on the GPU, so the model does not fit in 16 GB VRAM.
+  `--lazy-mode auto` reads the rows of the table from disk on demand (it needs `--load-mode mmap`, which we already pass).
+  It is the llama.cpp default: only tensors larger than 4 GiB are read lazily, so it costs little RAM. We pass it explicitly.
+  Today none of these flags exist in `scripts/server_common.sh` (`start_server_unified`), `scripts/start_server_prod.sh` + `models_config.yaml`,
+  or the UI (`LlamaServer UI/src/Core/ModelConfig.cs`, `ArgBuilder.cs`).
+  Add two optional YAML keys, for example `override_tensor: per_layer_token_embd=CPU` and `lazy_mode: auto`.
+  Then re-measure `Models optimization/GOOD/Qwen 4 35B A3B.md`.
+
 ## Done
 
 - [feat/15_fail_fast_on_process_death] Feature 15 — fail fast when the llama-server PID dies, for any exit reason; log patterns kept only as fallback when no PID is known
