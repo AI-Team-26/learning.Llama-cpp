@@ -2,13 +2,6 @@
 
 ## Backlog
 
-### Scripts robustness
-
-- Feature 25 | Different temperature
-  This is the suggested values for Qwen3.8 Unsloth models
-  Thinking Mode: temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0, repetition_penalty=1.0
-  Instruct (or non-thinking) mode: temperature=0.7, top_p=0.80, top_k=20, min_p=0.0, presence_penalty=1.5, repetition_penalty=1.0
-
 ### CI
 
 - Feature 16 | CI job for the shell scripts (extends Feature 13)
@@ -56,6 +49,8 @@
   Then re-measure `Models optimization/GOOD/Qwen 4 35B A3B.md`.
 
 ## Done
+
+- [feat/49_feature25_qwen38_sampling] Feature 25 — Qwen3.8-27B sampling preset (Unsloth thinking-mode values), `--presence-penalty` flag, and the same preset logic in ArgBuilder
 
 - [feat/48_feature17_arg_contract_test] Feature 17 — `start_server_prod.sh --dry-run` prints the server args; a contract test compares them with ArgBuilder for every model and ArgBuilder was fixed to match the script
 - [fix/47_bug29_generic_startup_error] Bug 29 — catch generic llama-server startup errors (invalid/malformed arguments, missing values) and fail fast instead of waiting for timeout
