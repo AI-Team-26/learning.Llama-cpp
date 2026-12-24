@@ -4,15 +4,6 @@
 
 ### llama.cpp server API (untapped endpoints)
 
-- Feature 19 | Read speculative stats from /slots
-  /slots is enabled by default; per-slot draft acceptance and ctx usage beat scraping `tg_3s`-style log lines (see Feature 7.2).
-
-- Feature 20 | Enable --metrics and collect per-model VRAM/KV numbers
-  Prometheus endpoint exposes predicted tokens/seconds and kv_cache_usage_ratio; removes the `created`-timestamp TPS arithmetic in scripts/test_models_common.sh.
-
-- Feature 22 | Validate `jinja: 1` models with /apply-template
-  Pre-flight render of the chat template per model, before launching a full run.
-
 - Feature 23 | Test FIM / /infill (coding assistant use case)
   Only chat-completions is benchmarked today; /infill (+ --spm-infill) is the IDE completion mode this project exists for.
 
