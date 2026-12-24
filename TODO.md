@@ -7,9 +7,6 @@
 - Feature 23 | Test FIM / /infill (coding assistant use case)
   Only chat-completions is benchmarked today; /infill (+ --spm-infill) is the IDE completion mode this project exists for.
 
-- Feature 24 | Test structured output (GBNF grammar / json_schema)
-  Tool support is detected but constrained decoding is untested; needed for reliable tool calls and JSON answers.
-
 
 ## llama.cpp server
 
@@ -37,6 +34,8 @@
   Then re-measure `Models optimization/GOOD/Qwen 4 35B A3B.md`.
 
 ## Done
+
+- [feat/56_feature24_structured_output] Feature 24 — `print_structured_call` verifies constrained decoding: a `json_schema` request (compiled into a GBNF grammar by llama-server) must return an answer matching the fixed schema
 
 - [dropped] Feature 18 — /props only exposes n_ctx and n_ctx_train of the 9 values extract_info_from_server_log() reads; the rest must stay on the log
 
