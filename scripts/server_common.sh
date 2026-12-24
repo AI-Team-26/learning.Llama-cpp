@@ -13,28 +13,48 @@ source common.sh
 
 # sampling config
 PARALLEL=1
-TEMPERATURE=0.3    # 0.3
-TOP_K=20    #  20
-TOP_P=0.85  # 0.85
-MIN_P=0.02
-DRAFT_P_MIN=0.4  # 0.20
-REPEAT_PENALTY=1.10
+
+## Sampling presets by model family. The GGUF file name picks one in apply_model_sampling().
+## Each preset is a flat flag/value list ready for the llama-server argument array.
+SAMPLING_GENERAL=(
+    --temperature 0.3
+    --top-k 20
+    --top-p 0.85
+    --min-p 0.02
+    --spec-draft-p-min 0.4
+    --repeat-penalty 1.10
+)
 
 ## Swift model values
-SWIFT_TEMPERATURE=1
-SWIFT_TOP_K=20
-SWIFT_TOP_P=0.95
-SWIFT_MIN_P=0
-SWIFT_DRAFT_P_MIN=0.0
-SWIFT_REPEAT_PENALTY=1.0
+SAMPLING_SWIFT=(
+    --temperature 1
+    --top-k 20
+    --top-p 0.95
+    --min-p 0
+    --spec-draft-p-min 0.0
+    --repeat-penalty 1.0
+)
 
-## Swift model values
-LIQUID_TEMPERATURE=0.1
-LIQUID_TOP_K=50
-LIQUID_TOP_P=0.85
-LIQUID_MIN_P=0.02
-LIQUID_DRAFT_P_MIN=0.2
-LIQUID_REPEAT_PENALTY=1.05
+## Liquid (LFM) model values
+SAMPLING_LIQUID=(
+    --temperature 0.1
+    --top-k 50
+    --top-p 0.85
+    --min-p 0.02
+    --spec-draft-p-min 0.2
+    --repeat-penalty 1.05
+)
+
+## Qwen3.8-27B (Unsloth) recommended values, thinking mode
+SAMPLING_QWEN38=(
+    --temperature 1.0
+    --top-k 20
+    --top-p 0.95
+    --min-p 0.0
+    --spec-draft-p-min 0.4
+    --repeat-penalty 1.0
+    --presence-penalty 0.0
+)
 
 QWEN38_REASONING_EFFORT=medium
 REASONING_EFFORT=medium
@@ -184,38 +204,32 @@ build_base_args() {
 
 
 ## Append sampling values chosen by model family to <args-array>.
-# $2 is matched against "*Swift*" / "*LFM*"; anything else gets the general values.
+# $2 is the GGUF file name; it picks the preset: *Swift*, *LFM*, *Qwen3.8-27B*, else general.
 apply_model_sampling() {
     debug_function "apply_model_sampling"
     # shellcheck disable=SC2178  # nameref false positive: out_args is an array passed by reference
     local -n out_args="$1"
     local name_to_match="$2"
 
+    local -a sampling
     if [[ "$name_to_match" == *Swift* ]]; then
         debug "Apply SWIFT models values"
-        out_args+=(--temperature "$SWIFT_TEMPERATURE")
-        out_args+=(--top-k "$SWIFT_TOP_K")
-        out_args+=(--top-p "$SWIFT_TOP_P")
-        out_args+=(--min-p "$SWIFT_MIN_P")
-        out_args+=(--spec-draft-p-min "$SWIFT_DRAFT_P_MIN")
-        out_args+=(--repeat-penalty "$SWIFT_REPEAT_PENALTY")
+        sampling=("${SAMPLING_SWIFT[@]}")
     elif [[ "$name_to_match" == *LFM* ]]; then
         debug "Apply Liquid models values"
-        out_args+=(--temperature "$LIQUID_TEMPERATURE")
-        out_args+=(--top-k "$LIQUID_TOP_K")
-        out_args+=(--top-p "$LIQUID_TOP_P")
-        out_args+=(--min-p "$LIQUID_MIN_P")
-        out_args+=(--spec-draft-p-min "$LIQUID_DRAFT_P_MIN")
-        out_args+=(--repeat-penalty "$LIQUID_REPEAT_PENALTY")
+        sampling=("${SAMPLING_LIQUID[@]}")
+    elif [[ "$name_to_match" == *Qwen3.8-27B* ]]; then
+        debug "Apply Qwen3.8-27B models values"
+        sampling=("${SAMPLING_QWEN38[@]}")
+    # not used yet: no Qwen4-35B-A3B model in models_config.yaml and no sampling values measured
+    # elif [[ "$name_to_match" == *Qwen4-35B-A3B* ]]; then
+    #     sampling=()
     else
         debug "Apply general models values"
-        out_args+=(--temperature "$TEMPERATURE")
-        out_args+=(--top-k "$TOP_K")
-        out_args+=(--top-p "$TOP_P")
-        out_args+=(--min-p "$MIN_P")
-        out_args+=(--spec-draft-p-min "$DRAFT_P_MIN")
-        out_args+=(--repeat-penalty "$REPEAT_PENALTY")
+        sampling=("${SAMPLING_GENERAL[@]}")
     fi
+
+    out_args+=("${sampling[@]}")
 
     # Qwen3.8 reasoning effort forwarded through the chat template
     [[ -n "$QWEN38_REASONING_EFFORT" ]] && out_args+=(--chat-template-kwargs "{\"reasoning_effort\": \"$QWEN38_REASONING_EFFORT\"}")
