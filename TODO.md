@@ -2,11 +2,6 @@
 
 ## Backlog
 
-### CI
-
-- Feature 16 | CI job for the shell scripts (extends Feature 13)
-  Linux job running shellcheck + `bash -n` + scripts/tests/\*.sh, with `paths:` filters so the C# build only runs for `LlamaServer UI/**` and this job only for `scripts/**`.
-
 ### llama.cpp server API (untapped endpoints)
 
 - Feature 19 | Read speculative stats from /slots
@@ -69,4 +64,5 @@
 - [feat/25_3_update_llamacpp_copy_destination] Feature 25.3 — copy the prepared versioned llama.cpp build folder into the destination folder passed as an argument
 - [feat/25_4_update_llamacpp_env_var] Feature 25.4 — set/replace the LLAMACPP env var with the new installed build folder
 - [fix/34_bug14_upd_llamacpp_scrape_fallback] Bug 14 — UpdateLlamaCpp.py: drop GITHUB_TOKEN, CUDA_VERSION="12" const, no-API fallback scrapes real asset names
+- [feat/50_feature16_shell_ci] Feature 16 — CI job for shell scripts: shellcheck (-x), bash -n syntax check, conditional test runner; path filters split C# and shell jobs
 - [feat/06_sharpyaml] Feature 6 — Llama Server UI: replace YamlDotNet with SharpYaml (SnakeCaseLower naming)
