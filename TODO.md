@@ -10,6 +10,14 @@
 - Feature 24 | Test structured output (GBNF grammar / json_schema)
   Tool support is detected but constrained decoding is untested; needed for reliable tool calls and JSON answers.
 
+
+## llama.cpp server
+
+- Feature 50 - Simplify spec parameters:
+    spec_draft_n_min: 1 +  spec_draft_n_max: 4   can be spec_draft: 1/4
+    spec_ngram_simple_size_n: 24  + spec_ngram_simple_size_m: 24 +   spec_ngram_simple_min_hits: 1  can be spec_ngram_simple: 24/24/1
+
+
 ### Qwen4 35B models
 
 - Feature 29 | Qwen4 35B models need `-ot per_layer_token_embd=CPU` and `--lazy-mode auto`

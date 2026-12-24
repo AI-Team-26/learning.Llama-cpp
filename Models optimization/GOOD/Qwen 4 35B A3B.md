@@ -3,8 +3,8 @@
 | File                                                           | GB   | Result                                    |
 | -------------------------------------------------------------- | ---- | ----------------------------------------- |
 | jfish123 / Qwen4-35B-A3B-UD-IQ2_XXS_jfish123.gguf              | 21.7 | ✔️ 30/40 t/s constant good                |
-| anik-jha / Qwen4-35B-A3B-16GB-REAP50-UD-Q4_K_XL_anik-jha.gguf  | 32.1 | ✔️ 0/40 t/s constant good                 |
-| xxrickyxx / Qwen4-35B-A3B-Turbo-Q3K                            | 30.0 |                                           |
+| anik-jha / Qwen4-35B-A3B-16GB-REAP50-UD-Q4_K_XL_anik-jha.gguf  | 32.1 | ✔️ 0/40 t/s constant good   ❌ Looping   |
+| xxrickyxx / Qwen4-35B-A3B-Turbo-Q3K                            | 30.0 |                                           |  
 | foobarbif / 16GB-Fit                                           | 23.6 |                                           |
 | tmiland / REAP-UD-Q4_K_XL                                      | 34.0 |                                           |
 | Unsloth_IQ3_XXS / Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf | 26.7 | ✔️ ❌ Looping                             |
