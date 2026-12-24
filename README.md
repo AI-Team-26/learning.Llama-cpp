@@ -92,6 +92,10 @@ Look here: [NGram-Speculation](doc/N-Gram%20Speculation.md).
 
 ## Tests
 
+Shell scripts under `scripts/` are helpers and manual checks, not an automated test suite.
+They do not have to be `.sh` tests. Proper automated testing is moving to the .NET UI (`LlamaServer UI`),
+where behaviour can be covered by unit tests.
+
 I need to test if the model supports "OpenAI tool calling"  
 To do that I have a precise prompt and a test on the output.  
 
