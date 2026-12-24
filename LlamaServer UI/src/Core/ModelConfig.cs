@@ -25,6 +25,10 @@ public sealed class ModelConfig
     public int? SpecNgramSimpleMinHits { get; set; }
     public string? DraftModel { get; set; }
     public string? Ple { get; set; }
+    // Tensor name pattern and device, for example "per_layer_token_embd=CPU".
+    public string? OverrideTensor { get; set; }
+    // "on", "auto" or "off". Reads big tensors from disk on demand.
+    public string? LazyMode { get; set; }
     // "jinja" is a string: "0"/"1" switch the template engine, a file name is a chat template file.
     public string? Jinja { get; set; }
 }

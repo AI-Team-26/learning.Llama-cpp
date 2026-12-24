@@ -165,6 +165,22 @@ public static class ServerArgs
             args.Add(plePath);
         }
 
+        // override_tensor: tensor name pattern and device, for example "per_layer_token_embd=CPU".
+        // It keeps the Qwen4 engram table out of the VRAM.
+        var overrideTensor = modelConfig.OverrideTensor;
+        if (!string.IsNullOrEmpty(overrideTensor) && overrideTensor != "none")
+        {
+            args.Add("--override-tensor");
+            args.Add(overrideTensor);
+        }
+
+        // lazy_mode: "on", "auto" or "off". It reads big tensors from disk on demand.
+        if (!string.IsNullOrEmpty(modelConfig.LazyMode))
+        {
+            args.Add("--lazy-mode");
+            args.Add(modelConfig.LazyMode!);
+        }
+
         // jinja: empty or "0" leaves the engine off, "1" enables it, any other value is a
         // chat template file inside the GGUF folder used by the engine.
         var jinja = modelConfig.Jinja;
