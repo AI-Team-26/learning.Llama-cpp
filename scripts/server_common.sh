@@ -367,8 +367,9 @@ start_server_unified() {
         return 1
     fi
 
-    # stop running server
-    stop_server >&2
+    # DRY_RUN=1 builds the arguments and prints them, one per line, then stops
+    # before any server is stopped or started.
+    [[ "${DRY_RUN:-0}" == "1" ]] || stop_server >&2
 
     echo >&2
     echo "=========================================================" >&2
@@ -429,6 +430,11 @@ start_server_unified() {
     local pred_type="none" # default value
 
     [[ -n "${alias:-}" ]] && args+=(--alias "$alias")
+
+    if [[ "${DRY_RUN:-0}" == "1" ]]; then
+        printf '%s\n' "${args[@]}"
+        return 0
+    fi
 
     # clean log
     echo "" > "$SERVER_LOG"

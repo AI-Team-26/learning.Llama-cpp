@@ -14,9 +14,6 @@
 - Feature 16 | CI job for the shell scripts (extends Feature 13)
   Linux job running shellcheck + `bash -n` + scripts/tests/\*.sh, with `paths:` filters so the C# build only runs for `LlamaServer UI/**` and this job only for `scripts/**`.
 
-- Feature 17 | Contract test C# ArgBuilder vs start_server_prod.sh (extends Feature 8)
-  Add a `--dry-run` that echoes the built args, then assert it matches ArgBuilder output, so the two implementations cannot drift.
-
 ### llama.cpp server API (untapped endpoints)
 
 - Feature 18 | Use /props instead of parsing the server log
@@ -60,6 +57,7 @@
 
 ## Done
 
+- [feat/48_feature17_arg_contract_test] Feature 17 — `start_server_prod.sh --dry-run` prints the server args; a contract test compares them with ArgBuilder for every model and ArgBuilder was fixed to match the script
 - [fix/47_bug29_generic_startup_error] Bug 29 — catch generic llama-server startup errors (invalid/malformed arguments, missing values) and fail fast instead of waiting for timeout
 - [feat/15_fail_fast_on_process_death] Feature 15 — fail fast when the llama-server PID dies, for any exit reason; log patterns kept only as fallback when no PID is known
 

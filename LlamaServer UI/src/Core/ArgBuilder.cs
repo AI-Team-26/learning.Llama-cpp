@@ -6,6 +6,8 @@ public sealed class ArgBuildException : Exception
 }
 
 // Builds the llama-server.exe argument list matching the production launch script.
+// The contract test (ArgBuilderContractTests.fs) runs scripts/start_server_prod.sh
+// with --dry-run and compares the result, so a flag changed on one side fails the tests.
 public static class ServerArgs
 {
     // Values from scripts/common.sh and scripts/server_common.sh
@@ -13,6 +15,8 @@ public static class ServerArgs
     {
         "--host", "127.0.0.1",
         "--port", port.ToString(),
+        "--cors-origins", "http://host.docker.internal:8001",
+        "--seed", "1",
         "--parallel", "1",
         "--prio", "3",
         "--n-cpu-ffn", "0",
@@ -24,8 +28,9 @@ public static class ServerArgs
         "--agent",
         "--cache-reuse", "64",
         "--ctx-checkpoints", "4",
-        "--checkpoint-min-step", "16384",
-        "--spec-draft-p-min", "0.2",
+        "--checkpoint-min-step", "4096",
+        // general model values; the script uses other values for Swift and LFM models
+        "--spec-draft-p-min", "0.4",
         "--log-verbosity", "4",
         "--samplers", "penalties;dry;top_k;top_p;min_p;temperature",
         "--temperature", "0.3",
@@ -36,8 +41,10 @@ public static class ServerArgs
         "--repeat-last-n", "512",
         "--reasoning-preserve",
         "--reasoning", "on",
+        "--reasoning-effort", "medium",
         "--reasoning-budget", "4096",
         "--reasoning-budget-message", ReasoningBudgetMessage,
+        "--chat-template-kwargs", "{\"reasoning_effort\": \"medium\"}",
     };
     private const string ReasoningBudgetMessage =
         "... Considering the limited time by the user, I have to give the solution based on the thinking directly now.";
@@ -93,25 +100,22 @@ public static class ServerArgs
         if (modelConfig.CpuMoe != 0 || modelConfig.GpuLayers != 99)
             args.AddRange(new[] { "--cache-ram", "4096" });
         else
-            args.AddRange(new[] { "--cache-ram", "0" });
+            args.AddRange(new[] { "--cache-ram", "2048" });
 
-        if (specType.Contains("draft-simple"))
+        if (specType.Contains("draft-simple") || specType.Contains("draft-mtp") || specType.Contains("draft-dflash"))
         {
             RequireArg(args, modelConfig.SpecDraftNMin, "spec_draft_n_min", "--spec-draft-n-min");
             RequireArg(args, modelConfig.SpecDraftNMax, "spec_draft_n_max", "--spec-draft-n-max");
         }
 
+        // TODO: the script uses other sampling values for Swift and LFM models,
+        // accepts ubatch "auto"/0/-1 as batch/2, and falls back to spec_draft_n_min/max
+        // when the ngram sizes are missing. ArgBuilder does not handle those yet.
         if (specType.Contains("ngram-simple"))
         {
             RequireArg(args, modelConfig.SpecNgramSimpleSizeN, "spec_ngram_simple_size_n", "--spec-ngram-simple-size-n");
             RequireArg(args, modelConfig.SpecNgramSimpleSizeM, "spec_ngram_simple_size_m", "--spec-ngram-simple-size-m");
             RequireArg(args, modelConfig.SpecNgramSimpleMinHits, "spec_ngram_simple_min_hits", "--spec-ngram-simple-min-hits");
-        }
-
-        if (specType.Contains("draft-mtp"))
-        {
-            RequireArg(args, modelConfig.SpecDraftNMin, "spec_draft_n_min", "--spec-draft-n-min");
-            RequireArg(args, modelConfig.SpecDraftNMax, "spec_draft_n_max", "--spec-draft-n-max");
         }
 
         // EXPERIMENTAL: ngram-mod (hardcoded defaults)
@@ -125,13 +129,15 @@ public static class ServerArgs
             });
         }
 
-        if (specType == "dflash")
-            throw new ArgBuildException("Spec \"DFlash\" not supported!");
+        var draftModel = modelConfig.DraftModel;
+        var hasDraftModel = !string.IsNullOrEmpty(draftModel) && draftModel != "none";
+        if (specType.Contains("draft-dflash") && !hasDraftModel)
+            throw new ArgBuildException("Variable \"draft_model\" is missing!");
 
-        if (!string.IsNullOrEmpty(modelConfig.DraftModel) && modelConfig.DraftModel != "none")
+        if (hasDraftModel)
         {
             args.Add("--spec-draft-model");
-            args.Add(Path.Combine(ggufFolder, modelConfig.DraftModel));
+            args.Add(Path.Combine(ggufFolder, draftModel!));
         }
 
         // ple: extra GGUF shard with the per-layer embeddings, loaded with --ple
@@ -160,9 +166,6 @@ public static class ServerArgs
                 args.Add(templatePath);
             }
         }
-
-        if (modelConfig.QwenReasoningEffortMedium == 1)
-            args.AddRange(new[] { "--chat-template-kwargs", "{\"reasoning_effort\":\"medium\"}" });
 
         return args;
     }
