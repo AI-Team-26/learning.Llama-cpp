@@ -27,5 +27,4 @@ public sealed class ModelConfig
     public string? Ple { get; set; }
     // "jinja" is a string: "0"/"1" switch the template engine, a file name is a chat template file.
     public string? Jinja { get; set; }
-    public int? QwenReasoningEffortMedium { get; set; }
 }

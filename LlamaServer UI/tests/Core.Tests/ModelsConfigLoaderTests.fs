@@ -66,7 +66,6 @@ models:
         Assert.That(m.Alias, Is.Null)
         Assert.That(m.DraftModel, Is.Null)
         Assert.That(m.Jinja, Is.Null)
-        Assert.That(m.QwenReasoningEffortMedium, Is.Null)
 
     [<Test>]
     member _.``Missing file throws FileNotFoundException``() =

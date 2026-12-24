@@ -7,6 +7,8 @@ open LlamaServerCore
 let fixedArgs port =
     [ "--host"; "127.0.0.1"
       "--port"; string port
+      "--cors-origins"; "http://host.docker.internal:8001"
+      "--seed"; "1"
       "--parallel"; "1"
       "--prio"; "3"
       "--n-cpu-ffn"; "0"
@@ -18,8 +20,8 @@ let fixedArgs port =
       "--agent"
       "--cache-reuse"; "64"
       "--ctx-checkpoints"; "4"
-      "--checkpoint-min-step"; "16384"
-      "--spec-draft-p-min"; "0.2"
+      "--checkpoint-min-step"; "4096"
+      "--spec-draft-p-min"; "0.4"
       "--log-verbosity"; "4"
       "--samplers"; "penalties;dry;top_k;top_p;min_p;temperature"
       "--temperature"; "0.3"
@@ -30,8 +32,10 @@ let fixedArgs port =
       "--repeat-last-n"; "512"
       "--reasoning-preserve"
       "--reasoning"; "on"
+      "--reasoning-effort"; "medium"
       "--reasoning-budget"; "4096"
-      "--reasoning-budget-message"; "... Considering the limited time by the user, I have to give the solution based on the thinking directly now." ]
+      "--reasoning-budget-message"; "... Considering the limited time by the user, I have to give the solution based on the thinking directly now."
+      "--chat-template-kwargs"; "{\"reasoning_effort\": \"medium\"}" ]
 
 let expectArgError (f: unit -> unit) =
     Assert.Throws<ArgBuildException>(System.Action f)
@@ -65,8 +69,8 @@ let ``draft-mtp model produces exact expected args`` () =
             "--batch-size"; "1024"
             "--ubatch-size"; "512"
             "--spec-type"; "draft-mtp"
-            // cpu_moe == 0 and gpu_layers == 99 -> cache ram disabled
-            "--cache-ram"; "0"
+            // cpu_moe == 0 and gpu_layers == 99 -> smaller cache ram
+            "--cache-ram"; "2048"
             "--spec-draft-n-min"; "1"
             "--spec-draft-n-max"; "4" ]
     let actual = ServerArgs.Build("Qwen3.8-27B-abliterated-UD-IQ4_XS_huihui_64k", 8001, modelConfig, @"L:\GGUF") |> List.ofSeq
@@ -89,7 +93,6 @@ let ``ngram-simple model with all options produces exact expected args`` () =
     modelConfig.SpecNgramSimpleMinHits <- 1
     modelConfig.DraftModel <- "mtp-draft.gguf"
     modelConfig.Jinja <- "1"
-    modelConfig.QwenReasoningEffortMedium <- 1
     let expected =
         fixedArgs 8001
         @ [ "--cache-type-k"; "q8_0"
@@ -110,8 +113,7 @@ let ``ngram-simple model with all options produces exact expected args`` () =
             "--spec-ngram-simple-size-m"; "8"
             "--spec-ngram-simple-min-hits"; "1"
             "--spec-draft-model"; System.IO.Path.Combine(@"L:\GGUF", "mtp-draft.gguf")
-            "--jinja"
-            "--chat-template-kwargs"; "{\"reasoning_effort\":\"medium\"}" ]
+            "--jinja" ]
     let actual = ServerArgs.Build("model-id", 8001, modelConfig, @"L:\GGUF") |> List.ofSeq
     test <@ actual = expected @>
 
@@ -142,7 +144,7 @@ let ``missing spec_type throws ArgBuildException`` () =
     test <@ ex.Message.Contains "spec_type" @>
 
 [<Test>]
-let ``dflash spec type is not supported`` () =
+let ``draft-dflash without draft model throws`` () =
     let modelConfig = ModelConfig()
     modelConfig.File <- "x.gguf"
     modelConfig.CtxK <- 64
@@ -151,9 +153,11 @@ let ``dflash spec type is not supported`` () =
     modelConfig.Quant <- "q4_0"
     modelConfig.Batch <- 1024
     modelConfig.UBatch <- 512
-    modelConfig.SpecType <- "dflash"
+    modelConfig.SpecType <- "draft-dflash"
+    modelConfig.SpecDraftNMin <- 1
+    modelConfig.SpecDraftNMax <- 4
     let ex = expectArgError (fun () -> ServerArgs.Build("id", 8001, modelConfig, @"L:\GGUF") |> ignore)
-    test <@ ex.Message.Contains "DFlash" @>
+    test <@ ex.Message.Contains "draft_model" @>
 
 [<Test>]
 let ``draft-mtp without draft n min/max throws`` () =
