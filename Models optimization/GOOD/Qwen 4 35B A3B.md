@@ -86,15 +86,15 @@ model=anik-jha/Qwen4-35B-A3B-16GB-REAP50-UD-Q4_K_XL.gguf
 ple=anik-jha/Qwen4-35B-A3B-ngram-table-IQ4_NL.gguf_file
 draft_model=mtp-Qwen4-35B-A3B-Q4_0.gguf
 #draft_model=mtp-Qwen4-35B-A3B-Q4_K_unsloth.gguf
-ctx_k=76
+ctx_k=80
 gpu_layers=99
 cpu_moe=0
 quant=q8_0/q4_0
 spec=draft-mtp,ngram-simple
 predict_token=1/2
 ngram_values=32/32
-#jinja=chat_template.jinja
-jinja=1
+jinja=chat_template.jinja
+#jinja=1
 batch=2048
 ubatch=512
 _test_model
@@ -102,6 +102,7 @@ _test_model
 | Speed   | Ctx   | MoE | GPU   | VRAM | VRAM/RAM  | CH  (draft) | Tokens | Time | Speculative Prediction                       | Batch/Ub. | Note              |
 | ------- | ----- | --- | ----- | ---- | --------- | ----------- | ------ | ---- | -------------------------------------------- | --------- |------------------ |
 |  85 t/s |  80 k |   0 | 41/41 | 14.7 | 12.2/0.0  | q8_0 (q8_0) |   2048 |  24s | 90% = MTP 1/3 (90%) N-gram 24/24/1 (100%)    |  2048/512 | Q4_0 MTP          |
+|  63 t/s |  76 k |   0 | 41/41 | 14.6 | 12.2/0.0  | q8_0 (q8_0) |   2048 |  32s | 88% = MTP 1/2 (88%) N-gram 32/32/1 (100%)    |  2048/512 | Q4_0 MTP          |
 |  57 t/s |  76 k |   0 | 41/41 | 14.6 | 12.2/0.0  | q8_0 (q8_0) |   2048 |  36s | 86% = MTP 1/2 (88%) N-gram 24/24/1 (100%)    |  2048/512 | Q4_0 MTP          |
 |  46 t/s |  80 k |   0 | 41/41 | 15.0 | 12.2/0.0  | q8_0 (q8_0) |   2048 |  45s | 72% = MTP 1/3 (85%) N-gram 24/24/1 (100%)    |  2048/512 | Unloth MTP        |
 
